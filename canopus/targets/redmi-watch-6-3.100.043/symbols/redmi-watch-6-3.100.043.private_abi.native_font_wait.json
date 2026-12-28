@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.private_abi.native_font_wait",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "native_font_wait",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc72ef2c",
+  "prototype": "void(void *vg_unit)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "native_manager_owner",
+      "target-private-ui-owner"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Corrected false matcher 0x1c12e7bc. void(vg_unit); lower finish0x0c8bc080 then drains optional pending containers unit+36/+44 and glyph unit+28 using0x0c72d83c; clears unit+52. Drains after GPU errors too; no hardware success certificate.",
+    "return_value": "Incidental return discarded; synchronous native pending CPU release callbacks retired. Physical GPU completion and recovery not certified."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-UI-P65-FONT-LIFECYCLE-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-UI-P65-FONT-LIFECYCLE-001"
+    ],
+    "source": "Exact P65 AP IDA/Hex-Rays review and independently rehashed full function bodies; EVID-UI-P65-FONT-LIFECYCLE-001"
+  },
+  "notes": "Corrected false matcher 0x1c12e7bc. void(vg_unit); lower finish0x0c8bc080 then drains optional pending containers unit+36/+44 and glyph unit+28 using0x0c72d83c; clears unit+52. Drains after GPU errors too; no hardware success certificate. restricted/PENDING; no public export or device approval.",
+  "callable_address": "0xc72ef2d"
+}

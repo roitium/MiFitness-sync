@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.lv_cache_release",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "lv_cache_release",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void(uint32_t cache, void *entry, void *user_data)",
+  "entry_address": "0x0c73b99c",
+  "callable_address": "0xc73b99d",
+  "calling_convention": "arm-aapcs",
+  "proof": {
+    "static": "static_recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-RH-P65-CORE-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-RH-P65-CORE-001"
+    ],
+    "source": "Exact P65 AP IDA control flow plus startup alias recovery and independent Unicorn execution; EVID-RH-P65-CORE-001."
+  },
+  "notes": "Exact P65 AP independently recovered; see EVID-RH-P65-CORE-001 and Resource Hook core-evidence.json. Native instruction harness checks POSIX path/modes and cache deferred destruction. Restricted/PENDING; physical device NOT_PROBED. Previous matcher candidates are not callable identities."
+}

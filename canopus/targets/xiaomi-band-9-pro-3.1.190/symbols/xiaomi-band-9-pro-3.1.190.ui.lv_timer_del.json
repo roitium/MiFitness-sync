@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.ui.lv_timer_del",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "lv_timer_del",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0c258698",
+  "callable_address": "0x0c258699",
+  "prototype": "void(void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PLATFORM-HW-9190-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-PLATFORM-HW-9190-001"
+    ],
+    "source": "exact 3.1.190 IDB vela_ap.bin.i64 (NuttX assert paths, PowerManager, MiWearScreen, system_all_state, kvdb property client and LVGL lv_timer review)"
+  },
+  "notes": "LVGL lv_timer_del: _lv_ll_remove from the timer list 0x200BF30C, sets timer_deleted, lv_mem_free 0xc258498 (free on the user heap); lv_timer_handler 0xc25a0e8 calls it when a timer's repeat_count reaches 0. Replaces the ensemble address 0xc4b47b0, a thunk. Supervisor platform service; static evidence only, device NOT_PROBED."
+}

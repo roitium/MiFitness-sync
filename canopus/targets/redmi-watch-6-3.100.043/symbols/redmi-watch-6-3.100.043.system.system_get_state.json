@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.system.system_get_state",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "system_get_state",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc931d04",
+  "callable_address": "0xc931d05",
+  "prototype": "uint32_t *(uint32_t out[2], int state_id)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ],
+    "source": "Exact redmi-watch-6-3.100.043 IDB vela_ap.bin.i64 review (EVID-PLATFORM-HW-P65-001): system_all_state getter (17-case switch, 'Please call system_init_state first.' then spin when 0x3c47a328 is NULL): zeroes out[0..1], stores the state byte; id 1 reads byte +1. Ported 0x1c0bf164 is an LVGL routine."
+  },
+  "notes": "manual static review 2026-11-03 (EVID-PLATFORM-HW-P65-001): system_all_state getter (17-case switch, 'Please call system_init_state first.' then spin when 0x3c47a328 is NULL): zeroes out[0..1], stores the state byte; id 1 reads byte +1. Ported 0x1c0bf164 is an LVGL routine. Restricted/PENDING; static evidence only, device NOT_PROBED. Physical device validation pending; no approval carries over from the source target."
+}

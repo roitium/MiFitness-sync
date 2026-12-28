@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.28.exact.lv_bar_create",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "name": "lv_bar_create",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc341d04",
+  "prototype": "void *(void *)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-1028-V8-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845",
+    "evidence_ids": [
+      "EVID-STATIC-1028-V8-001"
+    ],
+    "source": "exact xiaomi-band-10-3.1.28 IDB: class struct + call-site review"
+  },
+  "approval_state": "PENDING",
+  "notes": "manual static-test accept 2026-10-25 on the exact 3.1.28 IDB: lv_bar_create(parent) at 0xc341d04 - lv_obj_class_create_obj(&lv_bar_class 0x2c6de644, parent) then lv_obj_class_init_obj; the same class is used by lv_bar_set_range 0xc341e18 and lv_bar_set_value 0xc341da4. The ported 0xc392c88 is a field release. Restricted/PENDING; device not probed.",
+  "callable_address": "0xc341d05",
+  "evidence_ids": null
+}

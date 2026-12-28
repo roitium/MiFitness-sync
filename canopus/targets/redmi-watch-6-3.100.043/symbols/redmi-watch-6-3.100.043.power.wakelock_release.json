@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.power.wakelock_release",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "wakelock_release",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xca620c4",
+  "callable_address": "0xca620c5",
+  "prototype": "void(void *wakelock)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ],
+    "source": "Exact redmi-watch-6-3.100.043 IDB vela_ap.bin.i64 review (EVID-PLATFORM-HW-P65-001): Reference count at +20; last release calls screen_session_stop(session) (after the screen_get_state()==2 dimmer path)."
+  },
+  "notes": "manual static review 2026-11-03 (EVID-PLATFORM-HW-P65-001): Reference count at +20; last release calls screen_session_stop(session) (after the screen_get_state()==2 dimmer path). Restricted/PENDING; static evidence only, device NOT_PROBED. Physical device validation pending; no approval carries over from the source target."
+}

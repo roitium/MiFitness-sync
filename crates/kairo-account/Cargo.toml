@@ -1,0 +1,25 @@
+[package]
+name = "kairo-account"
+version.workspace = true
+edition = "2021"
+license = "MIT"
+description = "Xiaomi account login and device sync for Kairo Node"
+
+[dependencies]
+aes = "0.8"
+anyhow = "1"
+base64 = "0.22"
+cbc = "0.1"
+cipher = "0.4"
+log = "0.4"
+md-5 = "0.10"
+rand = "0.8"
+rc4 = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["cookies", "rustls-tls", "gzip", "deflate"] }
+reqwest_cookie_store = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.10"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time"] }
+url = "2"

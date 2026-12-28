@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.32.private_abi.bt_queue_external",
+  "target_id": "xiaomi-band-9-3.1.32",
+  "name": "bt_queue_external",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc3ae8e4",
+  "callable_address": "0xc3ae8e5",
+  "prototype": "int(uintptr_t,void *,void *,void *,uint8_t)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "target-private"
+    ],
+    "blocking": false
+  },
+  "ownership": {
+    "argument": "Five-arg external owner queue with independent run/cancel; null lock invokes cancel(0,221,arg)."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N66-ABI-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "9c02dab4020b2cc9666ee7d34cf27d311b76aadcec519a38361bbcbd94c53264",
+    "evidence_ids": [
+      "EVID-ASTROLINK-N66-ABI-001"
+    ],
+    "source": "Five-arg external owner queue with independent run/cancel; null lock invokes cancel(0,221,arg)."
+  },
+  "notes": "Exact N66 local producer/consumer recovery. No device result or public-call approval."
+}

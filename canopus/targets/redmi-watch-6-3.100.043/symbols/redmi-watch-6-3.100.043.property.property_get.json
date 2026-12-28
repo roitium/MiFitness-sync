@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.property.property_get",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "property_get",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xcb93434",
+  "callable_address": "0xcb93435",
+  "prototype": "int(const char *key, char *value, const char *default_value)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ],
+    "source": "Exact redmi-watch-6-3.100.043 IDB vela_ap.bin.i64 review (EVID-PLATFORM-HW-P65-001): Vela property_get: key length <= 127, reads up to 255 bytes into value and returns the length; with a NULL default returns -22 for an absent key. screen_init and property_get_int32 call it. Ported 0xc78c878 is an LVGL label helper."
+  },
+  "notes": "manual static review 2026-11-03 (EVID-PLATFORM-HW-P65-001): Vela property_get: key length <= 127, reads up to 255 bytes into value and returns the length; with a NULL default returns -22 for an absent key. screen_init and property_get_int32 call it. Ported 0xc78c878 is an LVGL label helper. Restricted/PENDING; static evidence only, device NOT_PROBED. Physical device validation pending; no approval carries over from the source target."
+}

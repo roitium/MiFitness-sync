@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.private_abi.native_font_create",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "native_font_create",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc795db8",
+  "prototype": "void *(void *manager, const void *key)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "native_manager_owner",
+      "target-private-ui-owner"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Managed factory (manager,key8), family pointer0/pixel uint16+4/style uint16+6. Copies 36-byte native payload into owned 40-byte wrapper; backing record+36. No static fallback result.",
+    "return_value": "Owned managed40-byte native font wrapper with backing record at+36. NULL on checked ordinary failure; no high-level static-default return and no fallback-chain creation. Native internal allocations include unchecked paths; comprehensive OOM safety is not established."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-UI-P65-FONT-LIFECYCLE-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-UI-P65-FONT-LIFECYCLE-001"
+    ],
+    "source": "Exact P65 AP IDA/Hex-Rays review and independently rehashed full function bodies; EVID-UI-P65-FONT-LIFECYCLE-001"
+  },
+  "notes": "Managed factory (manager,key8), family pointer0/pixel uint16+4/style uint16+6. Copies 36-byte native payload into owned 40-byte wrapper; backing record+36. No static fallback result. restricted/PENDING; no public export or device approval.",
+  "callable_address": "0xc795db9"
+}

@@ -1,0 +1,27 @@
+The Xiaomi cloud authentication, request signing/encryption and record
+decoding logic in cloud-sync/src/kairo_sync/cloud.py,
+cloud-sync/src/kairo_sync/qr_login.py and
+cloud-sync/src/kairo_sync/normalize.py is adapted from:
+
+  https://github.com/HUAYUE1024/mi-fitness-mcp-cn
+
+which is distributed under the MIT License (see LICENSE). The storage layer,
+schema, sync engine, CLI and tests in this repository were rewritten from
+scratch.
+
+Canopus
+-------
+
+The directory `canopus/` is a modified snapshot of:
+
+  https://github.com/AstralSightStudios/Canopus
+
+at commit 4d294fa86241b6308eb64d2ab41857417218c36a (2026-12-20).
+
+It is distributed under the GNU Affero General Public License v3.0 only
+(AGPL-3.0-only); see canopus/LICENSE. Local modifications made on
+2026-12-22 through 2026-12-23 are described in canopus/MODIFICATIONS.md.
+The module exemption stated in canopus/README.md applies as described there.
+
+The Canopus installer watchface in release/ and canopus/bin/canopus were
+built from this AGPL-3.0-only source.

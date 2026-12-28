@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.private_abi.font_reload_display_list",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "font_reload_display_list",
+  "kind": "global",
+  "instruction_set": "n/a",
+  "type": "opaque intrusive list",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ]
+  },
+  "ownership": {
+    "argument": "Exact display intrusive list. Constructor flash0x0c0cec60 (runtime0x00374c49) allocates payload784, so next+788, head+4; root layer+672, screens+684, active screen+688, screen count+712. Layer task+100 and next+108.",
+    "return_value": "No ownership transfer."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-UI-P65-FONT-LIFECYCLE-001",
+      "EVID-FONT-P65-TRANSACTION-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-UI-P65-FONT-LIFECYCLE-001",
+      "EVID-FONT-P65-TRANSACTION-001"
+    ],
+    "source": "Exact P65 IDA instruction/control-flow recovery and startup mapping; production transaction fixture and selected native instruction probes. EVID-FONT-P65-TRANSACTION-001"
+  },
+  "notes": "Exact P65 RH_FW_FR_DISPLAY_LIST; reviewed private transaction identity, restricted/PENDING/not_probed. Full byte/layout evidence is Resource Hook targets/redmi-watch-6-3.100.043/font-reload-audit.json. No neighboring-firmware identity is inherited.",
+  "entry_address": "0x3c450034"
+}

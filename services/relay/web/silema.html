@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f8fa">
+<title>似了吗 · Status</title>
+<script>
+  (function () {
+    var theme;
+    try { theme = localStorage.getItem('silema-theme'); } catch (_) {}
+    if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#10141c' : '#f7f8fa';
+  })();
+</script>
+<link rel="stylesheet" href="/api/public/silema/assets/sonner.css">
+<script defer src="/api/public/silema/assets/sonner.js"></script>
+<script defer src="/api/public/silema/assets/interaction.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --border: #e5e7eb;
+    --border-soft: #eef0f3;
+    --text: #111827;
+    --muted: #6b7280;
+    --faint: #9ca3af;
+    --green: #16a34a;
+    --green-soft: #ecfdf3;
+    --green-border: #bbf7d0;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --red-border: #fecaca;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --blue-border: #bfdbfe;
+    --gray-soft: #f3f4f6;
+    --bar-bg: #e2e8f0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #10141c;
+    --surface: #191f2a;
+    --border: #343e50;
+    --border-soft: #2b3443;
+    --text: #edf1f7;
+    --muted: #b2bdcc;
+    --faint: #8d9ab0;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --red: #fca5a5;
+    --blue: #93c5fd;
+    --gray-soft: #242c39;
+    --bar-bg: #414d61;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; }
+  .page {
+    width: min(860px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 28px 0 44px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--gray-soft);
+    border: 1px solid var(--border);
+  }
+  .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .tagline { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+  .refresh-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 5px 11px;
+    min-width: 50px;
+    cursor: pointer;
+    transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+  }
+  .refresh-btn:hover:not(:disabled) { color: var(--text); border-color: #d1d5db; background: #fafafa; }
+  .refresh-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .refresh-btn:disabled { opacity: 0.55; cursor: default; }
+  :root[data-theme="dark"] .refresh-btn:hover:not(:disabled) { background: var(--gray-soft); border-color: var(--faint); }
+  .topbar-actions { display: flex; gap: 6px; }
+  .visitor-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(410px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 12px 40px #11182726;
+    overflow: auto;
+    opacity: 0;
+    transform: translateY(8px) scale(.985);
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .visitor-dialog.is-visible { opacity: 1; transform: none; }
+  .visitor-dialog::backdrop { background: #11182700; transition: background-color 180ms ease; }
+  .visitor-dialog.is-visible::backdrop { background: #11182766; }
+  :root[data-theme="dark"] .visitor-dialog.is-visible::backdrop { background: #03060bbb; }
+  .visitor-head, .visitor-row, .visitor-compose-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .visitor-head { margin-bottom: 16px; }
+  .visitor-head h2 { margin: 0; font-size: 17px; }
+  .visitor-close { min-width: 34px; min-height: 34px; font-size: 17px; }
+  .visitor-choice { padding: 12px 0; border-top: 1px solid var(--border-soft); }
+  .visitor-choice strong { font-size: 14px; }
+  .visitor-action { min-height: 34px; flex-shrink: 0; }
+  .visitor-meta { margin: 0; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .visitor-status { margin-top: 6px; }
+  .visitor-compose { margin-top: 10px; }
+  .visitor-compose textarea {
+    display: block;
+    width: 100%;
+    min-height: 76px;
+    resize: vertical;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+  }
+  .visitor-compose textarea:focus-visible, .visitor-spoiler:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .visitor-compose-actions { margin-top: 8px; }
+  .visitor-count.is-over { color: var(--red); }
+  .visitor-challenge {
+    width: fit-content;
+    max-width: 100%;
+    padding: 8px;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--bg);
+  }
+  .visitor-challenge iframe { display: block; max-width: 100%; }
+  .visitor-foot { padding-top: 12px; border-top: 1px solid var(--border-soft); }
+  .visitor-spoiler {
+    display: block;
+    margin: 10px auto 0;
+    padding: 2px 5px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #667085;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .visitor-spoiler span { filter: blur(3px); opacity: .68; transition: filter 220ms ease, opacity 220ms ease; }
+  :root[data-theme="dark"] .visitor-spoiler { color: var(--faint); }
+  .visitor-spoiler:focus-visible span, .visitor-spoiler[aria-pressed="true"] span { filter: none; opacity: 1; }
+  @media (hover: hover) {
+    .visitor-spoiler:hover span { filter: none; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .visitor-dialog, .visitor-dialog::backdrop, .visitor-spoiler span { transition: none; }
+  }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 0;
+    border-radius: 6px;
+    padding: 18px;
+    background: #6b7280;
+    color: #fff;
+    margin-bottom: 14px;
+  }
+  .hero.tone-green { background: #059669; }
+  .hero.tone-amber { background: #d97706; }
+  .hero.tone-red { background: #dc2626; }
+  .hero.tone-blue { background: #2563eb; }
+  .hero.tone-gray { background: #6b7280; }
+  .hero-title { font-size: 16px; font-weight: 650; line-height: 1.3; color: #fff; }
+  .hero-sub { margin-top: 2px; font-size: 12px; color: rgba(255, 255, 255, 0.86); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .card + .card { margin-top: 14px; }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 18px 11px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .card-head h2 { margin: 0; font-size: 13px; font-weight: 650; }
+  .card-head .meta { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .timeline-block { padding: 14px 18px 12px; }
+  .timeline-block + .timeline-block { border-top: 1px solid var(--border-soft); }
+  .timeline-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 11px;
+  }
+  .timeline-name { font-size: 13px; font-weight: 650; }
+  .timeline-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  .bars { display: grid; height: 34px; align-items: stretch; gap: 3px; }
+  .bars-30 { grid-template-columns: repeat(30, minmax(0, 1fr)); }
+  .bars-48 { grid-template-columns: repeat(48, minmax(0, 1fr)); gap: 2px; }
+  .bar {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--bar-bg);
+    cursor: default;
+    outline: none;
+    transition: filter 120ms ease, transform 120ms ease;
+  }
+  .bar:hover, .bar:focus-visible { filter: brightness(0.93); transform: scaleY(1.08); }
+  .bar:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .bar.tone-green { background: #22c55e; }
+  .bar.tone-amber { background: #f59e0b; }
+  .bar.tone-red { background: #ef4444; }
+  .bar.tone-blue { background: #3b82f6; }
+  .bar.tone-lightblue { background: #60a5fa; }
+  .bar.tone-gray { background: #94a3b8; }
+  .bar.tone-graylight { background: var(--bar-bg); }
+  .bar.tone-unrecorded { background: #f3f4f6; }
+  .bar.phase-current, .bar.phase-settling {
+    background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0, rgba(255, 255, 255, 0.5) 2px, transparent 2px, transparent 4px);
+  }
+  .bar.phase-current { opacity: 0.72; box-shadow: 0 0 0 1px var(--bg), 0 0 0 2px rgba(37, 99, 235, 0.45); }
+  .bar.phase-settling { opacity: 0.46; }
+  .legend-swatch.legend-provisional {
+    background: repeating-linear-gradient(135deg, #60a5fa 0, #60a5fa 2px, #dbeafe 2px, #dbeafe 4px);
+    border: 1px solid rgba(37, 99, 235, 0.35);
+    opacity: 0.72;
+  }
+
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 7px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 11px 18px 13px;
+    border-top: 1px solid var(--border-soft);
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .status-pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: 0 0 5px; }
+  .status-pill.tone-green { color: #15803d; }
+  .status-pill.tone-amber { color: #b45309; }
+  .status-pill.tone-red { color: #b91c1c; }
+  .status-pill.tone-blue { color: #1d4ed8; }
+  .status-pill.tone-gray { color: #6b7280; }
+  .component-row .status-pill { font-weight: 500; font-size: 12px; }
+
+  .components { margin-top: 14px; }
+  .section-title {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  .section-title span { color: var(--faint); font-size: 12px; font-weight: 400; }
+  .component-list { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .component-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+  }
+  .component-row + .component-row { border-top: 1px solid var(--border-soft); }
+  .component-main { flex: 1; min-width: 0; }
+  .component-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .component-detail { color: var(--muted); font-size: 12px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .incidents { margin-top: 22px; }
+  .incidents > h2 { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
+  .incidents > h2 span { color: var(--faint); font-size: 12px; font-weight: 400; margin-left: 5px; }
+  .incident-day { margin-bottom: 15px; }
+  .incident-day h3 { margin: 0 0 7px; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .incident-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+  }
+  .incident-item + .incident-item { margin-top: 7px; }
+  .incident-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; }
+  .incident-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: 0 0 7px; align-self: center; }
+  .incident-dot.tone-amber { background: var(--amber); }
+  .incident-dot.tone-red { background: var(--red); }
+  .incident-dot.tone-blue { background: var(--blue); }
+  .incident-dot.tone-gray { background: var(--faint); }
+  .incident-title { font-size: 13px; font-weight: 650; }
+  .incident-time { color: var(--faint); font-family: var(--mono); font-size: 11px; margin-left: auto; white-space: nowrap; }
+  .incident-summary { margin: 4px 0 0 14px; color: var(--muted); font-size: 12px; }
+  .incident-timeline { list-style: none; padding: 0; margin: 12px 0 0 3px; }
+  .incident-update { position: relative; padding: 0 0 12px 15px; color: var(--muted); font-size: 12px; }
+  .incident-update:last-child { padding-bottom: 0; }
+  .incident-update::before {
+    position: absolute; left: -3px; top: 5px; content: '';
+    width: 7px; height: 7px; border-radius: 50%; background: var(--faint);
+  }
+  .incident-update:not(:last-child)::after {
+    position: absolute; left: 0; top: 14px; bottom: -3px;
+    content: ''; width: 1px; background: var(--border);
+  }
+  .incident-update-time { display: block; margin-bottom: 3px; font-variant-numeric: tabular-nums; color: var(--faint); }
+  .incident-update-title { display: block; margin-bottom: 2px; color: var(--text); font-weight: 650; }
+  .incident-state {
+    padding: 1px 6px;
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .incident-item.is-target { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12); transition: border-color 0.25s, box-shadow 0.25s; }
+  .ongoing { margin-top: 20px; }
+  .ongoing > h2 { display: flex; align-items: baseline; gap: 7px; margin: 0 0 8px; font-size: 13px; font-weight: 650; }
+  .ongoing > h2 span { color: var(--faint); font-size: 12px; font-weight: 400; }
+  .ongoing-list { display: grid; gap: 8px; }
+  .ongoing-item { display: block; }
+  .ongoing-item .incident-time { color: #1d4ed8; }
+  .empty-state {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin-top: 28px;
+    color: var(--faint);
+    font-size: 11px;
+  }
+  .tooltip {
+    position: fixed;
+    z-index: 20;
+    pointer-events: none;
+    width: min(280px, calc(100vw - 16px));
+    background: #fff;
+    color: #1f2937;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(17, 24, 39, 0.14), 0 1px 3px rgba(17, 24, 39, 0.08);
+    font-family: var(--sans);
+    white-space: normal;
+  }
+  .tooltip[hidden] { display: none; }
+  .tooltip-head {
+    padding: 10px 14px;
+    border-radius: 7px 7px 0 0;
+    background: #fdf3d6;
+    color: #8a5300;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .tooltip-head.tone-green { background: #edf7f0; color: #1f7a43; }
+  .tooltip-head.tone-amber { background: #fdf3d6; color: #8a5300; }
+  .tooltip-head.tone-red { background: #fdecec; color: #991b1b; }
+  .tooltip-head.tone-blue { background: #eaf2ff; color: #1d4ed8; }
+  .tooltip-head.tone-gray { background: #f3f4f6; color: #4b5563; }
+  .tooltip-body { padding: 11px 12px 12px; }
+  .tooltip-date { font-size: 13px; font-weight: 500; color: #111827; line-height: 1.35; }
+  .tooltip-card {
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #1f2937;
+  }
+  .tooltip-card-text { font-weight: 500; overflow-wrap: anywhere; }
+  .tooltip-detail { margin-top: 7px; color: #6b7280; font-size: 11px; line-height: 1.45; }
+  .tooltip-arrow {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    bottom: -6px;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    transform: rotate(45deg);
+  }
+  .tooltip.arrow-top .tooltip-arrow {
+    top: -6px;
+    bottom: auto;
+    border: 0;
+    border-left: 1px solid #e5e7eb;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  :root[data-theme="dark"] .hero.tone-green { background: #087b5c; }
+  :root[data-theme="dark"] .hero.tone-amber { background: #9a5b0d; }
+  :root[data-theme="dark"] .hero.tone-red { background: #a52c35; }
+  :root[data-theme="dark"] .hero.tone-blue { background: #2456b3; }
+  :root[data-theme="dark"] .hero.tone-gray { background: #465166; }
+  :root[data-theme="dark"] .status-pill.tone-green { color: var(--green); }
+  :root[data-theme="dark"] .status-pill.tone-amber { color: var(--amber); }
+  :root[data-theme="dark"] .status-pill.tone-red { color: var(--red); }
+  :root[data-theme="dark"] .status-pill.tone-blue,
+  :root[data-theme="dark"] .ongoing-item .incident-time { color: var(--blue); }
+  :root[data-theme="dark"] .status-pill.tone-gray { color: var(--muted); }
+  :root[data-theme="dark"] .bar.tone-unrecorded { background: var(--gray-soft); }
+  .legend-no-data { background: var(--bar-bg); }
+  :root[data-theme="dark"] .tooltip, :root[data-theme="dark"] .tooltip-arrow { background: var(--surface); border-color: var(--border); }
+  :root[data-theme="dark"] .tooltip, :root[data-theme="dark"] .tooltip-date,
+  :root[data-theme="dark"] .tooltip-card { color: var(--text); }
+  :root[data-theme="dark"] .tooltip-detail { color: var(--muted); }
+  :root[data-theme="dark"] .tooltip-head.tone-green { background: #173729; color: var(--green); }
+  :root[data-theme="dark"] .tooltip-head.tone-amber { background: #3b2d18; color: var(--amber); }
+  :root[data-theme="dark"] .tooltip-head.tone-red { background: #3f232b; color: var(--red); }
+  :root[data-theme="dark"] .tooltip-head.tone-blue { background: #233450; color: var(--blue); }
+  :root[data-theme="dark"] .tooltip-head.tone-gray { background: var(--gray-soft); color: var(--muted); }
+
+  @media (max-width: 560px) {
+    .page { width: calc(100% - 24px); padding-top: 20px; }
+    .topbar { align-items: flex-start; }
+    .tagline { display: none; }
+    .card-head, .timeline-block, .legend { padding-left: 13px; padding-right: 13px; }
+    .component-row { padding-left: 13px; padding-right: 13px; }
+    .bars-48 { gap: 1px; }
+    .timeline-name { display: block; }
+    .incident-time { margin-left: 0; width: 100%; padding-left: 14px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <div>
+        <h1>似了吗</h1>
+        <p class="tagline">看看服务还活着吗？</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="silema-theme" class="refresh-btn" type="button" aria-label="切换深浅色模式" aria-pressed="false" title="切换深浅色模式">☾</button>
+      <button id="open-visitor" class="refresh-btn" type="button" aria-label="和服务打个招呼" title="和服务打个招呼" aria-haspopup="dialog" aria-controls="visitor-dialog">👀</button>
+      <button id="refresh" class="refresh-btn" type="button" title="刷新状态" aria-label="刷新状态">刷新</button>
+    </div>
+  </header>
+
+  <section id="hero" class="hero tone-gray" aria-live="polite">
+    <div>
+      <div id="hero-title" class="hero-title">Loading status…</div>
+      <div id="hero-sub" class="hero-sub">Connecting to Relay</div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="历史状态">
+    <div class="card-head">
+      <h2>系统可用性</h2>
+    </div>
+    <div class="timeline-block">
+      <div class="timeline-label">
+        <div>
+          <div class="timeline-name">核心生命体征</div>
+        </div>
+        <span id="core-pill" class="status-pill tone-gray">等待数据</span>
+      </div>
+      <div id="core-bars" class="bars bars-30" role="list" aria-label="过去 30 天每日状态"></div>
+      <div class="axis" aria-hidden="true"><span>30 天前</span><span>15 天前</span><span>今天</span></div>
+    </div>
+    <div class="timeline-block">
+      <div class="timeline-label">
+        <div>
+          <div class="timeline-name">心脏与睡眠</div>
+        </div>
+        <span id="slots-pill" class="status-pill tone-gray">等待数据</span>
+      </div>
+      <div id="sleep-bars" class="bars bars-48" role="list" aria-label="过去 24 小时每半小时状态"></div>
+      <div class="axis" aria-hidden="true"><span>-24h</span><span>-18h</span><span>-12h</span><span>-6h</span><span>现在</span></div>
+    </div>
+    <div class="legend" aria-label="图例">
+      <span class="legend-item"><i class="legend-swatch" style="background:#22c55e"></i>正常</span>
+      <span class="legend-item"><i class="legend-swatch" style="background:#3b82f6"></i>睡眠</span>
+      <span class="legend-item"><i class="legend-swatch" style="background:#f59e0b"></i>高负载</span>
+      <span class="legend-item"><i class="legend-swatch legend-no-data"></i>无数据</span>
+      <span class="legend-item"><i class="legend-swatch legend-provisional"></i>当前 / 结算中（暂定）</span>
+    </div>
+  </section>
+
+  <section class="components" aria-labelledby="components-title">
+    <h2 id="components-title" class="section-title">组件状态</h2>
+    <div id="components" class="component-list"></div>
+  </section>
+
+  <section class="ongoing" id="ongoing-section" aria-labelledby="ongoing-title" hidden>
+    <h2 id="ongoing-title">当前进行中</h2>
+    <div id="ongoing" class="ongoing-list"></div>
+  </section>
+
+  <section class="incidents" aria-labelledby="incidents-title">
+    <h2 id="incidents-title">近期事件</h2>
+    <div id="incidents"></div>
+  </section>
+
+  <footer>
+    <span id="updated-at">—</span>
+  </footer>
+</main>
+<dialog id="visitor-dialog" class="visitor-dialog" aria-labelledby="visitor-title">
+  <header class="visitor-head">
+    <h2 id="visitor-title">和服务打个招呼</h2>
+    <button id="close-visitor" class="refresh-btn visitor-close" type="button" aria-label="关闭" autofocus>×</button>
+  </header>
+  <p id="visitor-unavailable" class="visitor-meta" hidden>服务暂时安静了！</p>
+  <div id="visitor-poke" class="visitor-choice">
+    <div class="visitor-row">
+      <strong>戳一下服务</strong>
+      <button id="send-poke" class="refresh-btn visitor-action" type="button" disabled>戳一戳</button>
+    </div>
+    <p id="poke-status" class="visitor-meta visitor-status" hidden></p>
+  </div>
+  <div id="visitor-feed" class="visitor-choice">
+    <div class="visitor-row">
+      <strong>投喂服务（发消息）</strong>
+      <button id="open-feed" class="refresh-btn visitor-action" type="button" aria-expanded="false" aria-controls="visitor-compose" disabled>写消息</button>
+    </div>
+    <p id="feed-status" class="visitor-meta visitor-status" hidden></p>
+    <form id="visitor-compose" class="visitor-compose" hidden>
+      <textarea id="visitor-message" rows="3" aria-label="投喂给服务的消息" aria-describedby="visitor-count"></textarea>
+      <div class="visitor-compose-actions">
+        <span id="visitor-count" class="visitor-meta visitor-count">还可写 60 字</span>
+        <button id="send-feed" class="refresh-btn visitor-action" type="submit" disabled>发送</button>
+      </div>
+    </form>
+  </div>
+  <div id="visitor-challenge" class="visitor-challenge" hidden>
+    <p id="visitor-challenge-label" class="visitor-meta" role="status"></p>
+    <div id="visitor-widget"></div>
+  </div>
+  <div class="visitor-foot">
+    <p id="visitor-quota" class="visitor-meta" aria-live="polite">正在读取额度…</p>
+    <button id="visitor-spoiler" class="visitor-spoiler" type="button" aria-pressed="false"><span>Do Not Feed the Service : )</span></button>
+  </div>
+</dialog>
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STATUS = {
+    operational: { label: '正常', tone: 'green', icon: '✓' },
+    maintenance: { label: '睡眠', tone: 'blue', icon: '☾' },
+    high_load: { label: '高负载', tone: 'amber', icon: '!' },
+    idle: { label: '待机', tone: 'green', icon: '·' },
+    degraded: { label: '降级', tone: 'amber', icon: '!' },
+    disconnected: { label: '失联', tone: 'gray', icon: '×' },
+    no_telemetry: { label: '无遥测', tone: 'gray', icon: '×' },
+    offline: { label: '离线', tone: 'gray', icon: '×' },
+    outage: { label: '中断', tone: 'red', icon: '!' },
+    major_outage: { label: '中断', tone: 'red', icon: '!' },
+    monitoring: { label: '观察中', tone: 'amber', icon: '!' },
+    unknown: { label: '无数据', tone: 'gray', icon: '?' },
+    private: { label: '已隐身', tone: 'gray', icon: '—' }
+  };
+
+  var OVERALL = {
+    operational: { title: 'All Systems Operational', sub: 'Everything is up and running' },
+    maintenance: { title: 'Scheduled Maintenance', sub: 'Sleep mode is active — consciousness offline' },
+    monitoring: { title: 'Monitoring', sub: 'Some signals are being watched' },
+    major_outage: { title: 'Major Outage', sub: 'No vital signs signal right now' },
+    private: { title: 'Private Mode', sub: 'This page is hidden for now' }
+  };
+
+  var COMPONENT_NAME_ZH = {
+    core_vitality: '核心服务',
+    consciousness: '清醒状态',
+    cardiac_pump: '心率监测',
+    sleep_recovery: '睡眠质量',
+    kairo_telemetry: '手表上下行链路'
+  };
+
+  function componentDetail(component) {
+    if (!component || !component.detail) return '';
+    if (component.id === 'cardiac_pump') {
+      return component.detail.replace(/~?\s*(\d+)\s*bpm/i, '约 $1 次/分');
+    }
+    return component.detail;
+  }
+
+  var INCIDENT_TITLE_ZH = {
+    'Scheduled Maintenance': '计划维护',
+    'Disconnected': '链路失联',
+    'High Load': '高负载'
+  };
+
+  var KIND_TONE = {
+    maintenance: 'blue',
+    sleep_enter: 'blue',
+    wake: 'green',
+    high_load: 'amber',
+    degraded: 'amber',
+    outage: 'red',
+    disconnected: 'gray',
+    reconnected: 'green',
+    unresponsive: 'red',
+    info: 'blue'
+  };
+
+  var BAR_TONE = {
+    operational: 'green',
+    degraded: 'amber',
+    maintenance: 'blue',
+    high_load: 'amber',
+    idle: 'green',
+    disconnected: 'gray',
+    no_telemetry: 'gray',
+    offline: 'gray',
+    outage: 'red',
+    major_outage: 'red',
+    monitoring: 'amber',
+    unknown: 'graylight',
+    private: 'graylight'
+  };
+
+  var TIME_FMT = new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false
+  });
+
+  var coreBars = document.getElementById('core-bars');
+  var sleepBars = document.getElementById('sleep-bars');
+  var componentsEl = document.getElementById('components');
+  var incidentsEl = document.getElementById('incidents');
+  var ongoingSection = document.getElementById('ongoing-section');
+  var ongoingEl = document.getElementById('ongoing');
+  var tooltip = document.getElementById('tooltip');
+  var refreshBtn = document.getElementById('refresh');
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function statusInfo(key) {
+    return STATUS[key] || { label: key || 'Unknown', tone: 'gray', icon: '?' };
+  }
+
+  function toneFor(status) {
+    return BAR_TONE[status] || 'graylight';
+  }
+
+  function pill(status, label) {
+    var info = statusInfo(status);
+    var span = el('span', 'status-pill tone-' + info.tone);
+    span.textContent = label || info.label;
+    return span;
+  }
+
+  function formatPct(value) {
+    return Number(value).toFixed(1).replace(/\.0$/, '');
+  }
+
+  function setText(id, text) {
+    var node = document.getElementById(id);
+    if (node) node.textContent = text;
+  }
+
+  function formatClock(ts) {
+    try { return TIME_FMT.format(new Date(ts)); } catch (e) { return '--:--'; }
+  }
+
+  function formatDay(day) {
+    if (!day) return '';
+    var parts = day.split('-');
+    if (parts.length !== 3) return day;
+    return Number(parts[1]) + ' 月 ' + Number(parts[2]) + ' 日';
+  }
+
+  function formatLongDay(day) {
+    if (!day) return '';
+    var parts = day.split('-');
+    if (parts.length !== 3) return day;
+    return parts[0] + ' 年 ' + Number(parts[1]) + ' 月 ' + Number(parts[2]) + ' 日';
+  }
+
+  function formatDateTs(ts) {
+    try { return formatLongDay(new Date(ts + 8 * 3600 * 1000).toISOString().slice(0, 10)); } catch (e) { return ''; }
+  }
+
+  function showTooltip(target, tip) {
+    tooltip.textContent = '';
+    tooltip.className = 'tooltip';
+    tooltip.appendChild(el('div', 'tooltip-head tone-' + (tip.tone || 'gray'), tip.label || '状态'));
+    var body = el('div', 'tooltip-body');
+    body.appendChild(el('div', 'tooltip-date', tip.date || ''));
+    if (tip.title) {
+      var card = el('div', 'tooltip-card');
+      card.appendChild(el('div', 'tooltip-card-text', tip.title));
+      body.appendChild(card);
+    }
+    if (tip.detail) body.appendChild(el('div', 'tooltip-detail', tip.detail));
+    tooltip.appendChild(body);
+    var arrow = el('span', 'tooltip-arrow');
+    tooltip.appendChild(arrow);
+    tooltip.hidden = false;
+
+    var rect = target.getBoundingClientRect();
+    var tipRect = tooltip.getBoundingClientRect();
+    var left = rect.left + rect.width / 2 - tipRect.width / 2;
+    if (left < 8) left = 8;
+    if (left + tipRect.width > window.innerWidth - 8) left = window.innerWidth - tipRect.width - 8;
+    var top = rect.top - tipRect.height - 12;
+    var arrowTop = false;
+    if (top < 8) { top = rect.bottom + 12; arrowTop = true; }
+    if (arrowTop) tooltip.classList.add('arrow-top');
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+    var arrowLeft = rect.left + rect.width / 2 - left;
+    arrowLeft = Math.max(14, Math.min(tipRect.width - 14, arrowLeft));
+    arrow.style.left = (arrowLeft - 5) + 'px';
+  }
+
+  function hideTooltip() { tooltip.hidden = true; }
+
+  function attachTip(node, tip) {
+    var aria = [tip.date, tip.label, tip.title, tip.detail].filter(Boolean).join(' · ');
+    node.dataset.tip = aria;
+    node.setAttribute('aria-label', aria);
+    node.addEventListener('mouseenter', function () { showTooltip(node, tip); });
+    node.addEventListener('mouseleave', hideTooltip);
+    node.addEventListener('focus', function () { showTooltip(node, tip); });
+    node.addEventListener('blur', hideTooltip);
+  }
+
+  function renderHero(page) {
+    var overall = page.overall || (page.private ? 'private' : 'unknown');
+    var info = OVERALL[overall] || OVERALL.major_outage;
+    var tone = (STATUS[overall] || STATUS.unknown).tone;
+    var hero = document.getElementById('hero');
+    hero.className = 'hero tone-' + tone;
+    setText('hero-title', info.title);
+    setText('hero-sub', info.sub);
+    document.title = info.title + ' · 似了吗';
+  }
+
+  function renderCoreBars(days) {
+    coreBars.textContent = '';
+    if (!Array.isArray(days) || !days.length) {
+      var empty = el('div', 'empty-state', '暂无可用性历史');
+      empty.style.gridColumn = '1 / -1';
+      coreBars.appendChild(empty);
+      return;
+    }
+    var firstRecorded = -1;
+    days.forEach(function (day, index) {
+      if (firstRecorded !== -1) return;
+      if (day.status !== 'unknown' || (day.sleep_grade && day.sleep_grade !== 'unknown')) firstRecorded = index;
+    });
+    if (firstRecorded === -1) firstRecorded = days.length;
+    days.forEach(function (day, index) {
+      var unrecorded = index < firstRecorded;
+      var bar = el('button', 'bar tone-' + (unrecorded ? 'unrecorded' : toneFor(day.status)));
+      bar.type = 'button';
+      bar.setAttribute('role', 'listitem');
+      var info = statusInfo(day.status);
+      var tip;
+      if (unrecorded) {
+        tip = { tone: 'gray', label: '无记录', date: formatLongDay(day.day), title: '尚未开始记录' };
+      } else {
+        var title = '全天在线';
+        if (day.status === 'unknown') title = '当天没有收到数据';
+        else if (day.status === 'degraded') title = '核心服务降级';
+        else if (day.status === 'high_load') title = '核心服务高负载';
+        else if (day.status !== 'operational') title = info.label;
+        var details = [];
+        if (day.uptime_pct !== null && day.uptime_pct !== undefined) details.push('在线率 ' + formatPct(day.uptime_pct) + '%');
+        if (day.sleep_score !== null && day.sleep_score !== undefined) {
+          details.push('睡眠评分 ' + Math.round(Number(day.sleep_score)) + ' 分');
+        }
+        tip = { tone: info.tone, label: info.label, date: formatLongDay(day.day), title: title, detail: details.filter(Boolean).join(' · ') };
+      }
+      attachTip(bar, tip);
+      coreBars.appendChild(bar);
+    });
+  }
+
+  function renderSleepBars(slots, meta) {
+    sleepBars.textContent = '';
+    if (!Array.isArray(slots) || !slots.length) {
+      var empty = el('div', 'empty-state', '暂无 24 小时趋势');
+      empty.style.gridColumn = '1 / -1';
+      sleepBars.appendChild(empty);
+      return;
+    }
+    var settleMin = Number(meta && meta.slot_settle_minutes) || 5;
+    slots.forEach(function (slot) {
+      var phase = slot.phase || 'final';
+      var provisional = phase === 'current' || phase === 'settling';
+      var bar = el('button', 'bar tone-' + toneFor(slot.status) + (provisional ? ' phase-' + phase : ''));
+      bar.type = 'button';
+      bar.setAttribute('role', 'listitem');
+      if (provisional) bar.dataset.phase = phase;
+      var start = Number(slot.start);
+      var end = start + 30 * 60 * 1000;
+      var info = statusInfo(slot.status);
+      var details = [];
+      if (slot.bpm) details.push('心率约 ' + slot.bpm + ' 次/分');
+      if (slot.sleep_state === 'sleeping') details.push('睡眠');
+      else if (slot.sleep_state === 'awake') details.push('清醒');
+      if (phase === 'current') details.push('当前时段 · 实时更新中');
+      else if (phase === 'settling') details.push('刚结束 · 结算中（' + settleMin + ' 分钟后定稿）');
+      var tip = {
+        tone: info.tone,
+        label: info.label,
+        date: formatDateTs(start),
+        title: formatClock(start) + '–' + formatClock(end),
+        detail: details.join(' · ')
+      };
+      attachTip(bar, tip);
+      sleepBars.appendChild(bar);
+    });
+  }
+
+  function renderComponents(page) {
+    componentsEl.textContent = '';
+    var comps = Array.isArray(page.components) ? page.components : [];
+    var core = null;
+    var rest = [];
+    comps.forEach(function (c) {
+      if (c.id === 'core_vitality') core = c;
+      else rest.push(c);
+    });
+
+    var corePill = document.getElementById('core-pill');
+    if (core) {
+      var coreInfo = statusInfo(core.status);
+      corePill.className = 'status-pill tone-' + coreInfo.tone;
+      corePill.textContent = coreInfo.label;
+    } else {
+      corePill.className = 'status-pill tone-gray';
+      corePill.textContent = '等待数据';
+    }
+    var slate = rest.find(function (c) { return c.id === 'cardiac_pump'; });
+    var slotPill = document.getElementById('slots-pill');
+    if (slate) {
+      var slateInfo = statusInfo(slate.status);
+      slotPill.className = 'status-pill tone-' + slateInfo.tone;
+      slotPill.textContent = slateInfo.label;
+    } else {
+      slotPill.className = 'status-pill tone-gray';
+      slotPill.textContent = '等待数据';
+    }
+
+    if (!rest.length) {
+      componentsEl.appendChild(el('div', 'empty-state', '没有可显示的组件状态'));
+      return;
+    }
+    rest.forEach(function (c) {
+      var row = el('div', 'component-row');
+      var main = el('div', 'component-main');
+      main.appendChild(el('div', 'component-name', COMPONENT_NAME_ZH[c.id] || c.label || c.id));
+      var detail = componentDetail(c);
+      if (detail) main.appendChild(el('div', 'component-detail', detail));
+      row.appendChild(main);
+      var label = null;
+      if (c.id === 'consciousness') {
+        if (c.status === 'operational') label = '清醒中';
+        else if (c.status === 'maintenance') label = '睡眠中';
+      }
+      row.appendChild(pill(c.status, label));
+      componentsEl.appendChild(row);
+    });
+  }
+
+  function appendIncidentBody(card, incident) {
+    if (!Array.isArray(incident.timeline) || !incident.timeline.length) {
+      if (incident.summary) card.appendChild(el('p', 'incident-summary', incident.summary));
+      return;
+    }
+
+    var dates = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric'
+    });
+    var firstDay = dates.format(incident.timeline[0].at);
+    var crossesMidnight = incident.timeline.some(function (update) {
+      return dates.format(update.at) !== firstDay;
+    });
+    var timeline = el('ol', 'incident-timeline');
+    var previousTime;
+    incident.timeline.forEach(function (update, index) {
+      var row = el('li', 'incident-update');
+      if (update.at !== previousTime) {
+        var clock = formatClock(update.at);
+        var label = crossesMidnight ? dates.format(update.at) + ' ' + clock : clock;
+        var time = el('time', 'incident-update-time', label);
+        time.dateTime = new Date(update.at).toISOString();
+        row.appendChild(time);
+      }
+      if (update.title && (index > 0 || update.title !== incident.title)) {
+        row.appendChild(el('strong', 'incident-update-title', update.title));
+      }
+      if (update.text) row.appendChild(el('div', '', update.text));
+      timeline.appendChild(row);
+      previousTime = update.at;
+    });
+    card.appendChild(timeline);
+  }
+
+  function renderOngoing(page) {
+    if (!ongoingSection || !ongoingEl) return;
+    var items = (Array.isArray(page.incidents) ? page.incidents : []).filter(function (it) {
+      return it && (it.ongoing || !it.resolved_at);
+    });
+    ongoingEl.textContent = '';
+    if (!items.length) {
+      ongoingSection.hidden = true;
+      return;
+    }
+    ongoingSection.hidden = false;
+    items.forEach(function (it) {
+      var card = el('div', 'incident-item ongoing-item');
+      var head = el('div', 'incident-head');
+      var tone = KIND_TONE[it.kind] || 'green';
+      head.appendChild(el('span', 'incident-dot tone-' + tone));
+      head.appendChild(el('span', 'incident-title', INCIDENT_TITLE_ZH[it.title] || it.title || '事件'));
+      var status = it.kind === 'unresponsive' ? '长期无响应' : '进行中';
+      head.appendChild(el('span', 'incident-state', status));
+      if (!it.timeline || !it.timeline.length) {
+        head.appendChild(el('span', 'incident-time', '开始于 ' + (it.started_hour || '--:--')));
+      }
+      card.appendChild(head);
+      appendIncidentBody(card, it);
+      ongoingEl.appendChild(card);
+    });
+  }
+
+  function renderIncidents(page) {
+    incidentsEl.textContent = '';
+    var items = (Array.isArray(page.incidents) ? page.incidents : []).filter(function (it) {
+      return it && !it.ongoing && it.resolved_at;
+    });
+    if (!items.length) {
+      incidentsEl.appendChild(el('div', 'empty-state', '近期没有需要播报的事件'));
+      return;
+    }
+    var groups = {};
+    var order = [];
+    items.forEach(function (it) {
+      var key = it.day || '更早';
+      if (!groups[key]) { groups[key] = []; order.push(key); }
+      groups[key].push(it);
+    });
+    var meta = page.meta || {};
+    order.forEach(function (key) {
+      var day = el('div', 'incident-day');
+      var heading = key;
+      if (key === meta.today) heading = '今天';
+      else if (key === meta.yesterday) heading = '昨天';
+      else heading = formatDay(key) || key;
+      day.appendChild(el('h3', '', heading));
+      groups[key].forEach(function (it) {
+        var item = el('article', 'incident-item');
+        if (it.id) item.id = 'incident-' + it.id;
+        var head = el('div', 'incident-head');
+        var tone = it.kind === 'high_load' && !it.ongoing ? 'green' : (KIND_TONE[it.kind] || 'green');
+        head.appendChild(el('span', 'incident-dot tone-' + tone));
+        head.appendChild(el('span', 'incident-title', INCIDENT_TITLE_ZH[it.title] || it.title || '事件'));
+        if (it.timeline && it.timeline.length) {
+          head.appendChild(el('span', 'incident-state', '已结束'));
+        } else {
+          var timeText = it.started_hour || '--:--';
+          if (it.resolved_hour && it.resolved_hour !== timeText) timeText += ' — ' + it.resolved_hour;
+          head.appendChild(el('span', 'incident-time', timeText));
+        }
+        item.appendChild(head);
+        appendIncidentBody(item, it);
+        day.appendChild(item);
+      });
+      incidentsEl.appendChild(day);
+    });
+  }
+
+  function render(page) {
+    if (!page || typeof page !== 'object') return;
+    renderHero(page);
+    var meta = page.meta || {};
+    setText('updated-at', meta.generated_at ? '更新于 ' + formatClock(meta.generated_at) : '—');
+
+    if (page.private) {
+      renderCoreBars([]);
+      renderSleepBars([], meta);
+      renderComponents(page);
+      renderOngoing(page);
+      renderIncidents(page);
+      return;
+    }
+    renderCoreBars(page.core_history);
+    renderSleepBars(page.cardiac_sleep, meta);
+    renderComponents(page);
+    renderOngoing(page);
+    renderIncidents(page);
+  }
+
+  function loadStatus() {
+    return fetch('/api/public/status', { cache: 'no-store' })
+      .then(function (response) { if (!response.ok) throw new Error('status ' + response.status); return response.json(); })
+      .then(render);
+  }
+
+  function connect() {
+    if (!window.EventSource) return;
+    var source = new EventSource('/api/public/status/stream');
+    source.addEventListener('status', function (event) {
+      try { render(JSON.parse(event.data)); } catch (e) { /* ignore malformed frame */ }
+    });
+  }
+
+  window.addEventListener('scroll', hideTooltip, { passive: true });
+  window.addEventListener('resize', hideTooltip);
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', function () {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = '刷新中…';
+      loadStatus().catch(function () {}).finally(function () {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '刷新';
+      });
+    });
+  }
+
+  loadStatus().catch(function () {}).finally(function () { connect(); });
+})();
+</script>
+</body>
+</html>

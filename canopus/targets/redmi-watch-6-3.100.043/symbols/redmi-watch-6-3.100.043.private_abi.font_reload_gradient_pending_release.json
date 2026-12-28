@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.private_abi.font_reload_gradient_pending_release",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "font_reload_gradient_pending_release",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "identity-check-or-native-callback-installation-only"
+    ]
+  },
+  "ownership": {
+    "argument": "Exact P65-only private identity; context/list/draw layouts and callbacks documented by EVID-FONT-P65-TRANSACTION-001. No P67 numeric layout or allocation ownership is inherited.",
+    "return_value": "Borrowed identity or native adapter result only; no public callable or production approval."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-FONT-P65-TRANSACTION-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-FONT-P65-TRANSACTION-001"
+    ],
+    "source": "Exact P65 IDA instruction/control-flow recovery and startup mapping; production transaction fixture and selected native instruction probes. EVID-FONT-P65-TRANSACTION-001"
+  },
+  "notes": "Exact P65 RH_FW_FR_GRADIENT_PENDING_FREE; reviewed private transaction identity, restricted/PENDING/not_probed. Full byte/layout evidence is Resource Hook targets/redmi-watch-6-3.100.043/font-reload-audit.json. No neighboring-firmware identity is inherited.",
+  "entry_address": "0xc72b7bc",
+  "callable_address": "0xc72b7bd"
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.lvgl_posix_open",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "lvgl_posix_open",
+  "kind": "function",
+  "prototype": "void *(void *driver, const char *path, uint32_t mode)",
+  "entry_address": "0x0c7357d4",
+  "callable_address": "0xc7357d5",
+  "instruction_set": "thumb",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Identity of firmware-owned LVGL POSIX-open callback already used by the default and experimental Resource-Hook modules. Native driver initialization installs this exact PSRAM pointer; no generalized callable ABI, driver replacement or ownership promotion. Preserve existing module behavior and native callback contract.",
+    "return_value": "Identity metadata only; no new ownership transfer or public wrapper."
+  },
+  "proof": {
+    "static": "static_recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-RH-P65-CORE-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-RH-P65-CORE-001"
+    ],
+    "source": "Exact P65 AP IDA control flow plus startup alias recovery and independent Unicorn execution; EVID-RH-P65-CORE-001."
+  },
+  "notes": "Exact P65 AP independently recovered; see EVID-RH-P65-CORE-001 and Resource Hook core-evidence.json. Native instruction harness checks POSIX path/modes and cache deferred destruction. Restricted/PENDING; physical device NOT_PROBED. Previous matcher candidates are not callable identities."
+}

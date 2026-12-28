@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.opendir",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "opendir",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void *(const char *)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-P65-002"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-STATIC-P65-002"
+    ],
+    "source": "exact redmi-watch-6-3.100.043 IDB: decompiled body review of the dirent family"
+  },
+  "entry_address": "0xc4f7884",
+  "notes": "manual static-test accept 2026-10-25 (EVID-STATIC-P65-002): NuttX opendir - malloc(104) for the DIR, open(path, 0xC01) (O_RDONLY|O_DIRECTORY) and ERRNO on failure; matches the fs/dirent shape on this image. Restricted/PENDING; the staged-loader context cannot open a directory, so behaviour is verified only through the Manager's inbox scan.",
+  "approval_state": "PENDING",
+  "callable_address": "0xc4f7885"
+}

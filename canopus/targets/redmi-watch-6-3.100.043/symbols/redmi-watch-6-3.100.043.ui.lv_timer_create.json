@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.lv_timer_create",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "lv_timer_create",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc7414d8",
+  "callable_address": "0xc7414d9",
+  "prototype": "void *(canopus_lvx_event_cb, uint32_t, void *)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ],
+    "source": "Exact redmi-watch-6-3.100.043 IDB vela_ap.bin.i64 review (EVID-PLATFORM-HW-P65-001): LVGL v9 lv_timer_create(cb, period, user_data): inserts into the timer list 0x3c4500b4 that lv_timer_handler 0xc7412ec walks, sets period +0, last_run = lv_tick_get() +4, cb +8, user_data +12, repeat -1 +16, auto_delete. Ported 0xc8bcc98 is a veneer to an unrelated LVGL routine."
+  },
+  "notes": "manual static review 2026-11-03 (EVID-PLATFORM-HW-P65-001): LVGL v9 lv_timer_create(cb, period, user_data): inserts into the timer list 0x3c4500b4 that lv_timer_handler 0xc7412ec walks, sets period +0, last_run = lv_tick_get() +4, cb +8, user_data +12, repeat -1 +16, auto_delete. Ported 0xc8bcc98 is a veneer to an unrelated LVGL routine. Restricted/PENDING; static evidence only, device NOT_PROBED. Physical device validation pending; no approval carries over from the source target.",
+  "approval_state": "PENDING"
+}

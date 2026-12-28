@@ -1,0 +1,20 @@
+{
+  "id": "kairo.probe",
+  "name": "kairo-probe",
+  "icon": "",
+  "version": "0.8.0",
+  "description": "Control raw uORB capture, manage compressed offline recordings on Xiaomi Band 10 Pro, and export them to AstroBox.",
+  "author": "Kairo",
+  "website": "",
+  "entry": "plugin.wasm",
+  "wasi_version": 3,
+  "api_level": 4,
+  "storage_dirs": true,
+  "permissions": [
+    "device",
+    "canopusconnect.send",
+    "canopusconnect.listen",
+    "http-server",
+    "http-server.lan"
+  ]
+}

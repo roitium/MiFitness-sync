@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-pro-3.1.190.activity.page_goto",
+  "target_id": "xiaomi-band-9-pro-3.1.190",
+  "name": "page_goto",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "int32_t(uint32_t page_key, uint32_t start_data, uint32_t param, uint32_t callbacks)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-9190-002"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "3e264bc267431ec71843cc7c2e4acd928b9280ea39ee1cd888636adcebabf82f",
+    "evidence_ids": [
+      "EVID-STATIC-9190-002"
+    ],
+    "source": "Exact xiaomi-band-9-pro-3.1.190 image: 0xc49e274 logs \"goto_page_no_check_stacktop\" (pagemanager) and runs the stock transition."
+  },
+  "entry_address": "0xc49e274",
+  "callable_address": "0xc49e275",
+  "notes": "Resolves the page key and pushes it through the stock transition. The previous record (0xc449bc4) is lvx_pagemanager_prelaunch_check: it only resolves the app and logs prelaunch state, so no page was ever shown.",
+  "approval_state": "PENDING"
+}

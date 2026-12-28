@@ -1,0 +1,242 @@
+package astrobox:psys-host-v4;
+
+interface device {
+  record device-info {
+    name: string,
+    addr: string,
+  }
+
+  get-connected-device-list: async func() -> list<device-info>;
+}
+
+interface timer {
+  set-interval: func(interval-ms: u64, payload: string) -> u64;
+  clear-timer: func(timer-id: u64);
+}
+
+interface ui {
+  enum element-type {
+    BUTTON,
+    INPUT,
+    SELECT,
+    OPTION,
+    IMAGE,
+    VIDEO,
+    AUDIO,
+    SVG,
+    DIV,
+    SPAN,
+    P,
+    TEXTAREA,
+    SWITCH,
+    SLIDER,
+    PROGRESS,
+    GRID,
+    SCROLL-AREA,
+    CODE,
+    CARD,
+    TABS-ROOT,
+    TABS-LIST,
+    TABS-TRIGGER,
+    TABS-CONTENT,
+    CONTEXT-MENU-ROOT,
+    CONTEXT-MENU-TRIGGER,
+    CONTEXT-MENU-CONTENT,
+    CONTEXT-MENU-ITEM,
+    CONTEXT-MENU-SEPARATOR,
+    DIALOG-ROOT,
+    DIALOG-TRIGGER,
+    DIALOG-CONTENT,
+    DIALOG-TITLE,
+    DIALOG-DESCRIPTION,
+    DIALOG-CLOSE,
+    DROPDOWN-MENU-ROOT,
+    DROPDOWN-MENU-TRIGGER,
+    DROPDOWN-MENU-CONTENT,
+    DROPDOWN-MENU-ITEM,
+    DROPDOWN-MENU-SEPARATOR,
+    TOOLTIP,
+    CHECKBOX,
+    SEPARATOR,
+    BADGE,
+  }
+
+  enum flex-direction {
+    ROW,
+    COLUMN,
+    ROW-REVERSE,
+    COLUMN-REVERSE,
+  }
+
+  resource element {
+    constructor(element-type: element-type, content: option<string>);
+    content: func(content: option<string>) -> element;
+    prop: func(name: string, value: string) -> element;
+
+    flex: func() -> element;
+    flex-direction: func(direction: flex-direction) -> element;
+
+    margin: func(margin: u32) -> element;
+    margin-top: func(margin: u32) -> element;
+    margin-bottom: func(margin: u32) -> element;
+    margin-left: func(margin: u32) -> element;
+    margin-right: func(margin: u32) -> element;
+
+    padding: func(padding: u32) -> element;
+    padding-top: func(padding: u32) -> element;
+    padding-bottom: func(padding: u32) -> element;
+    padding-left: func(padding: u32) -> element;
+    padding-right: func(padding: u32) -> element;
+
+    align-center: func() -> element;
+    align-end: func() -> element;
+    align-start: func() -> element;
+
+    justify-center: func() -> element;
+    justify-start: func() -> element;
+    justify-end: func() -> element;
+
+    bg: func(color: string) -> element;
+    text-color: func(color: string) -> element;
+
+    size: func(size: u32) -> element;
+    width: func(width: u32) -> element;
+    width-full: func() -> element;
+    width-half: func() -> element;
+    height: func(height: u32) -> element;
+    height-full: func() -> element;
+    height-half: func() -> element;
+    radius: func(radius: u32) -> element;
+    border: func(width: u32, color: string) -> element;
+
+    relative: func() -> element;
+    absolute: func() -> element;
+
+    top: func(position: u32) -> element;
+    bottom: func(position: u32) -> element;
+    left: func(position: u32) -> element;
+    right: func(position: u32) -> element;
+
+    opacity: func(opacity: f32) -> element;
+    transition: func(transition: string) -> element;
+    transform: func(value: string) -> element;
+    transform-origin: func(value: string) -> element;
+    animation: func(value: string) -> element;
+    animation-name: func(name: string) -> element;
+    animation-duration-ms: func(ms: u32) -> element;
+    animation-delay-ms: func(ms: u32) -> element;
+    animation-easing: func(easing: string) -> element;
+    animation-iteration-count: func(count: string) -> element;
+    animation-direction: func(direction: string) -> element;
+    animation-fill-mode: func(fill-mode: string) -> element;
+    animation-play-state: func(play-state: string) -> element;
+    animation-preset: func(name: string) -> element;
+    will-change: func(value: string) -> element;
+    filter: func(value: string) -> element;
+    backdrop-filter: func(value: string) -> element;
+    perspective: func(value: string) -> element;
+    backface-visibility: func(value: string) -> element;
+    without-default-styles: func() -> element;
+    autofocus: func() -> element;
+    tab-index: func(index: s32) -> element;
+
+    z-index: func(z: s32) -> element;
+    disabled: func() -> element;
+    child: func(child: element) -> element;
+    on: func(event: event, id: string) -> element;
+
+    grid-template-columns: func(columns: string) -> element;
+    gap: func(spacing: u32) -> element;
+
+    max-width: func(width: u32) -> element;
+    max-height: func(height: u32) -> element;
+    min-width: func(width: u32) -> element;
+    min-height: func(height: u32) -> element;
+    scroll-top: func(position: u32) -> element;
+    scroll-left: func(position: u32) -> element;
+    scroll-to: func(top: u32, left: u32) -> element;
+    scroll-behavior: func(behavior: string) -> element;
+
+    flex-grow: func(value: f32) -> element;
+    flex-shrink: func(value: f32) -> element;
+  }
+
+  enum event {
+    CLICK,
+    HOVER,
+    CHANGE,
+    INPUT,
+    FOCUS,
+    BLUR,
+    MOUSE-ENTER,
+    MOUSE-LEAVE,
+    POINTER-DOWN,
+    POINTER-UP,
+    POINTER-MOVE,
+    KEY-DOWN,
+    KEY-UP,
+    LONG-PRESS,
+  }
+
+  record render-size {
+    width: u32,
+    height: u32,
+  }
+
+  render: func(id: string, el: element);
+  render-to-text-card: func(id: string, text: string);
+  get-render-size: async func() -> render-size;
+}
+
+interface canopusconnect {
+  variant payload {
+    text(string),
+    binary(list<u8>),
+  }
+
+  send: async func(device-addr: string, module: string, payload: payload)
+    -> result<_, string>;
+
+  listen: async func(device-addr: string, module: string)
+    -> result<_, string>;
+
+  unlisten: async func(device-addr: string, module: string)
+    -> result<_, string>;
+}
+
+interface http-server {
+  record header {
+    name: string,
+    value: string,
+  }
+
+  record request {
+    method: string,
+    path: string,
+    query: string,
+    headers: list<header>,
+    body: list<u8>,
+  }
+
+  record response {
+    status: u16,
+    headers: list<header>,
+    body: list<u8>,
+  }
+
+  record server-options {
+    port: u16,
+    bind-all-interfaces: bool,
+  }
+
+  record server-info {
+    id: u32,
+    host: string,
+    port: u16,
+    url: string,
+  }
+
+  start: async func(options: server-options) -> result<server-info, string>;
+  stop: async func(id: u32) -> result<_, string>;
+  list-servers: func() -> list<server-info>;
+}

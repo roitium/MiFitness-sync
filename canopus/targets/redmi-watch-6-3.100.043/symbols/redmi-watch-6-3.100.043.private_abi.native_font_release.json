@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.private_abi.native_font_release",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "native_font_release",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc795fe4",
+  "prototype": "void(void *manager, void *font)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "native_manager_owner",
+      "target-private-ui-owner"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Release matching owned wrapper after label and queued CPU glyph references retire. Wrapper backing+36; registry lists manager+0/+12, idle backing manager+556. Return register discarded.",
+    "return_value": "Return value is incidental and discarded. Frees wrapper and updates backing refcount; final ordinary backing font may move into native bounded idle cache, not be destroyed immediately. Does not release separately created fallback chains."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-UI-P65-FONT-LIFECYCLE-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-UI-P65-FONT-LIFECYCLE-001"
+    ],
+    "source": "Exact P65 AP IDA/Hex-Rays review and independently rehashed full function bodies; EVID-UI-P65-FONT-LIFECYCLE-001"
+  },
+  "notes": "Release matching owned wrapper after label and queued CPU glyph references retire. Wrapper backing+36; registry lists manager+0/+12, idle backing manager+556. Return register discarded. restricted/PENDING; no public export or device approval.",
+  "callable_address": "0xc795fe5"
+}

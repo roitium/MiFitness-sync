@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f8fa">
+<title>似了吗 · Status</title>
+<script src="/theme-init.js"></script>
+</head>
+<body>
+<main class="page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <div>
+        <h1>似了吗</h1>
+        <p class="tagline">看看服务还活着吗？</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="silema-theme" class="refresh-btn" type="button" aria-label="切换深浅色模式" aria-pressed="false" title="切换深浅色模式">☾</button>
+      <button id="open-visitor" class="refresh-btn" type="button" aria-label="和服务打个招呼" title="和服务打个招呼" aria-haspopup="dialog" aria-controls="visitor-dialog">👀</button>
+      <button id="refresh" class="refresh-btn" type="button" title="刷新状态" aria-label="刷新状态">刷新</button>
+    </div>
+  </header>
+
+  <section id="hero" class="hero tone-gray" aria-live="polite">
+    <div>
+      <div id="hero-title" class="hero-title">Loading status…</div>
+      <div id="hero-sub" class="hero-sub">Connecting to Relay</div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="历史状态">
+    <div class="card-head">
+      <h2>系统可用性</h2>
+    </div>
+    <div class="timeline-block">
+      <div class="timeline-label">
+        <div>
+          <div class="timeline-name">核心生命体征</div>
+        </div>
+        <span id="core-pill" class="status-pill tone-gray">等待数据</span>
+      </div>
+      <div id="core-bars" class="bars bars-30" role="list" aria-label="过去 30 天每日状态"></div>
+      <div class="axis" aria-hidden="true"><span>30 天前</span><span>15 天前</span><span>今天</span></div>
+    </div>
+    <div class="timeline-block">
+      <div class="timeline-label">
+        <div>
+          <div class="timeline-name">心脏与睡眠</div>
+        </div>
+        <span id="slots-pill" class="status-pill tone-gray">等待数据</span>
+      </div>
+      <div id="sleep-bars" class="bars bars-48" role="list" aria-label="过去 24 小时每半小时状态"></div>
+      <div class="axis" aria-hidden="true"><span>-24h</span><span>-18h</span><span>-12h</span><span>-6h</span><span>现在</span></div>
+    </div>
+    <div class="legend" aria-label="图例">
+      <span class="legend-item"><i class="legend-swatch" style="background:#22c55e"></i>正常</span>
+      <span class="legend-item"><i class="legend-swatch" style="background:#3b82f6"></i>睡眠</span>
+      <span class="legend-item"><i class="legend-swatch" style="background:#f59e0b"></i>高负载</span>
+      <span class="legend-item"><i class="legend-swatch legend-no-data"></i>无数据</span>
+      <span class="legend-item"><i class="legend-swatch legend-provisional"></i>当前 / 结算中（暂定）</span>
+    </div>
+  </section>
+
+  <section class="components" aria-labelledby="components-title">
+    <h2 id="components-title" class="section-title">组件状态</h2>
+    <div id="components" class="component-list"></div>
+  </section>
+
+  <section class="ongoing" id="ongoing-section" aria-labelledby="ongoing-title" hidden>
+    <h2 id="ongoing-title">当前进行中</h2>
+    <div id="ongoing" class="ongoing-list"></div>
+  </section>
+
+  <section class="incidents" aria-labelledby="incidents-title">
+    <h2 id="incidents-title">近期事件</h2>
+    <div id="incidents"></div>
+  </section>
+
+  <footer>
+    <span id="updated-at">—</span>
+  </footer>
+</main>
+<dialog id="visitor-dialog" class="visitor-dialog" aria-labelledby="visitor-title">
+  <header class="visitor-head">
+    <h2 id="visitor-title">和服务打个招呼</h2>
+    <button id="close-visitor" class="refresh-btn visitor-close" type="button" aria-label="关闭" autofocus>×</button>
+  </header>
+  <p id="visitor-unavailable" class="visitor-meta" hidden>服务暂时安静了！</p>
+  <div id="visitor-poke" class="visitor-choice">
+    <div class="visitor-row">
+      <strong>戳一下服务</strong>
+      <button id="send-poke" class="refresh-btn visitor-action" type="button" disabled>戳一戳</button>
+    </div>
+    <p id="poke-status" class="visitor-meta visitor-status" hidden></p>
+  </div>
+  <div id="visitor-feed" class="visitor-choice">
+    <div class="visitor-row">
+      <strong>投喂服务（发消息）</strong>
+      <button id="open-feed" class="refresh-btn visitor-action" type="button" aria-expanded="false" aria-controls="visitor-compose" disabled>写消息</button>
+    </div>
+    <p id="feed-status" class="visitor-meta visitor-status" hidden></p>
+    <form id="visitor-compose" class="visitor-compose" hidden>
+      <textarea id="visitor-message" rows="3" aria-label="投喂给服务的消息" aria-describedby="visitor-count"></textarea>
+      <div class="visitor-compose-actions">
+        <span id="visitor-count" class="visitor-meta visitor-count">还可写 60 字</span>
+        <button id="send-feed" class="refresh-btn visitor-action" type="submit" disabled>发送</button>
+      </div>
+    </form>
+  </div>
+  <div id="visitor-challenge" class="visitor-challenge" hidden>
+    <p id="visitor-challenge-label" class="visitor-meta" role="status"></p>
+    <div id="visitor-widget"></div>
+  </div>
+  <div class="visitor-foot">
+    <p id="visitor-quota" class="visitor-meta" aria-live="polite">正在读取额度…</p>
+    <button id="visitor-spoiler" class="visitor-spoiler" type="button" aria-pressed="false"><span>Do Not Feed the Service : )</span></button>
+  </div>
+</dialog>
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

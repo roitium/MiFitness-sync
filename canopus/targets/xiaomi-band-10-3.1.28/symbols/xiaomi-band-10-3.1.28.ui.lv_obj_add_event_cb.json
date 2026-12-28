@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.28.exact.lv_obj_add_event_cb",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "name": "lv_obj_add_event_cb",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc2b7c40",
+  "prototype": "void *(void *, void *, uint32_t, void *)",
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-STATIC-1028-V8-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845",
+    "evidence_ids": [
+      "EVID-STATIC-1028-V8-001"
+    ],
+    "source": "exact xiaomi-band-10-3.1.28 IDB: class struct + call-site review"
+  },
+  "approval_state": "PENDING",
+  "notes": "manual static-test accept 2026-10-25 on the exact 3.1.28 IDB: lv_obj_add_event_cb(obj, cb, filter, user_data) at 0xc2b7c40 - locks the object, appends through the event list helper 0xc31ec76 at obj+8+8, returns. The ported 0xc20dfbc is a draw routine. Restricted/PENDING; device not probed.",
+  "callable_address": "0xc2b7c41",
+  "evidence_ids": null
+}

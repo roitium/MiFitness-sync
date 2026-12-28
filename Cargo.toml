@@ -1,0 +1,11 @@
+[workspace]
+members = [
+    "crates/kairo-core",
+    "crates/kairo-account",
+    "crates/kairo-node",
+    "crates/kairo-jni",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.3"

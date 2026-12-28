@@ -1,0 +1,37 @@
+package astrobox:psys-plugin-v4;
+
+interface lifecycle {
+  on-load: async func();
+}
+
+interface http {
+  use astrobox:psys-host-v4/http-server.{request, response};
+
+  handle: async func(server-id: u32, request: request) -> response;
+}
+
+interface event {
+  enum event-type {
+    plugin-message,
+    interconnect-message,
+    device-action,
+    provider-action,
+    deeplink-action,
+    transport-packet,
+    timer,
+  }
+
+  on-event: async func(event-type: event-type, event-payload: string) -> string;
+
+  use astrobox:psys-host-v4/ui.{event as ui-event};
+  on-ui-event: async func(event-id: string, event: ui-event, event-payload: string) -> string;
+
+  on-ui-render: async func(element-id: string);
+  on-card-render: async func(card-id: string);
+}
+
+interface canopusconnect {
+  use astrobox:psys-host-v4/canopusconnect.{payload};
+
+  on-message: async func(device-addr: string, module: string, payload: payload);
+}

@@ -1,0 +1,16 @@
+[package]
+name = "kairo-jni"
+version.workspace = true
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21"
+kairo-account = { path = "../kairo-account" }
+kairo-core = { path = "../kairo-core" }
+kairo-node = { path = "../kairo-node" }
+serde_json = "1"

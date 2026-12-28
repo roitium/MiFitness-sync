@@ -1,0 +1,26 @@
+{
+  "name": "Kairo Node",
+  "id": "com.kairo.node.nsh",
+  "version": "0.1.3",
+  "build": 4,
+  "appearance": "system",
+  "statusBar": {
+    "foreground": "auto"
+  },
+  "capabilities": {
+    "windows": true,
+    "host": [
+      "core.*",
+      "ble.*",
+      "account.*",
+      "capture.*",
+      "audio.*",
+      "module.*",
+      "device.*",
+      "local.*",
+      "cap1.*",
+      "relay.*",
+      "watchface.install"
+    ]
+  }
+}

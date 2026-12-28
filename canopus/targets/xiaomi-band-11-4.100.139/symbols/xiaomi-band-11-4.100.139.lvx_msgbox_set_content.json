@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.139.lvx_msgbox_set_content",
+  "target_id": "xiaomi-band-11-4.100.139",
+  "name": "lvx_msgbox_set_content",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc50edd4",
+  "callable_address": "0xc50edd5",
+  "prototype": "void(void *box, uint32_t mode, const char *title, const char *body, const char *aux, const void *buttons, uint32_t count)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "native_manager_owner"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-UI-4139-MSGBOX-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "31ce82257f7c127950dc5070b86316730cf468a41f0d004559e41e7d923b2c74",
+    "evidence_ids": [
+      "EVID-UI-4139-MSGBOX-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.139 IDB: lvx_page_msgbox.c set_content: mode 5 uses the cancel/confirm icon pair, modes 2/3/4 lay the message and up to three text buttons out for the 212x520 panel; sub_C8FF7DC sets the texts and sub_C50ECA4 builds the buttons from 28-byte records {callback, text, user_data, visual, ..., flags@19/20, fn@24} and registers them for LV_EVENT_CLICKED (7)."
+  },
+  "approval_state": "PENDING",
+  "notes": "Address corrected by EVID-UI-4139-MSGBOX-001; the earlier CANDIDATE address was a different function. Target-private UI host use only; device probe pending."
+}

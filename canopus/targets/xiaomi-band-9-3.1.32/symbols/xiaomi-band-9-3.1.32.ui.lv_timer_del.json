@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.32.ui.lv_timer_del",
+  "target_id": "xiaomi-band-9-3.1.32",
+  "name": "lv_timer_del",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void(void *)",
+  "proof": {
+    "static": "confirmed",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-9132-L2-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "9c02dab4020b2cc9666ee7d34cf27d311b76aadcec519a38361bbcbd94c53264",
+    "evidence_ids": [
+      "EVID-PORT-9132-L2-001"
+    ],
+    "source": "Exact N66 producer/consumer review supersedes erroneous cross-family match."
+  },
+  "entry_address": "0xc28b9d4",
+  "callable_address": "0xc28b9d5",
+  "notes": "Exact N66 LVGL timer delete/unlink and free; previous ensemble address was an unrelated string destructor and is withdrawn.",
+  "approval_state": "PENDING"
+}

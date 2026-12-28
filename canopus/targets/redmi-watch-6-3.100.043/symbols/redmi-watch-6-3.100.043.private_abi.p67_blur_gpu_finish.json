@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.private_abi.p67_blur_gpu_finish",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "p67_blur_gpu_finish",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc8bc080",
+  "calling_convention": "arm-aapcs",
+  "prototype": "int(void)",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Raw submission/wait status; zero is success. Not LVGL draw-unit finish; no native resource cleanup.",
+    "return_value": "Raw submission/wait status; zero is success. Not LVGL draw-unit finish; no native resource cleanup."
+  },
+  "proof": {
+    "static": "static_recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-RH-P65-BLUR-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-RH-P65-BLUR-001"
+    ],
+    "source": "Exact P65 body/callsite reconstruction; module blur-evidence.json contains independent AP byte hashes."
+  },
+  "notes": "Exact P65 identity; inherited p67 prefix is record naming only. Restricted/PENDING, physical device NOT_PROBED. Do not reuse prior unmatched candidates.",
+  "callable_address": "0xc8bc081"
+}

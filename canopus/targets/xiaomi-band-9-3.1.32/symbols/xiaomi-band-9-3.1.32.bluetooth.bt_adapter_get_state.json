@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-9-3.1.32.bluetooth.bt_adapter_get_state",
+  "target_id": "xiaomi-band-9-3.1.32",
+  "name": "bt_adapter_get_state",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc465254",
+  "callable_address": "0xc465255",
+  "prototype": "int32(void *)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "native_module_bluetooth_client"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "evidence_ids": [
+      "EVID-FW-MATCH-ENSEMBLE-1036-9132",
+      "EVID-PLATFORM-HW-9132-001"
+    ],
+    "device": "not_probed"
+  },
+  "policy": "withdrawn",
+  "status": "WITHDRAWN",
+  "provenance": {
+    "firmware_sha256": "9c02dab4020b2cc9666ee7d34cf27d311b76aadcec519a38361bbcbd94c53264",
+    "evidence_ids": [
+      "EVID-FW-MATCH-ENSEMBLE-1036-9132",
+      "EVID-PLATFORM-HW-9132-001"
+    ],
+    "source": "bindiff-inspired-ensemble-v2 source=xiaomi-band-10-pro-3.101.036 report=targets/xiaomi-band-9-3.1.32/evidence/fw-match/ensemble-1036-to-9132-v2.json",
+    "withdrawal_reason": "EVID-PLATFORM-HW-9132-001: the ensemble address 0xc465254 is a GATT helper, not bt_adapter_get_state; no replacement recovered."
+  },
+  "approval_state": "PENDING",
+  "notes": "EVID-PLATFORM-HW-9132-001: the ensemble address 0xc465254 is a GATT helper, not bt_adapter_get_state; no replacement recovered."
+}

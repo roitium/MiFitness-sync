@@ -1,0 +1,4161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#06080a" />
+  <title>Kairo Live · 实时心跳</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306080a'/%3E%3Cpath d='M32 51S12 39 12 25.5C12 18.6 17.4 14 23.2 14c3.6 0 6.9 1.9 8.8 5 1.9-3.1 5.2-5 8.8-5C46.6 14 52 18.6 52 25.5 52 39 32 51 32 51z' fill='%23ff3d5f'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #06080a;
+      --surface: #0d1115;
+      --surface-raised: #12181e;
+      --text: #f4f7f9;
+      --muted: #84909e;
+      --faint: #505b68;
+      --line: rgba(255, 255, 255, 0.07);
+      --line-strong: rgba(255, 255, 255, 0.13);
+      --accent: #ff3d5f;
+      --accent-warm: #ff7a4d;
+      --accent-soft: rgba(255, 61, 95, 0.14);
+      --green: #00e08a;
+      --amber: #ffb648;
+      --cyan: #4ad7e6;
+      --beat: 1s;
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(880px 540px at 50% -240px, rgba(255, 61, 95, 0.15), transparent 68%),
+        radial-gradient(620px 420px at 100% 8%, rgba(109, 141, 255, 0.06), transparent 72%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+
+    .shell {
+      width: min(100%, 1020px);
+      margin: 0 auto;
+      padding: 0 20px 42px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 0 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      color: #fff;
+      background: linear-gradient(145deg, #ff5068, #ff714a);
+      box-shadow: 0 10px 28px rgba(255, 61, 95, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark svg { width: 18px; height: 18px; fill: currentColor; }
+
+    .brand-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .brand-name { font-size: 14px; font-weight: 800; letter-spacing: 0.16em; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+
+    .top-date {
+      color: var(--muted);
+      font-size: 12px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.025);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .icon-btn:hover { color: var(--text); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.065); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .dashboard { display: grid; gap: 20px; }
+
+    .kicker {
+      display: block;
+      color: var(--faint);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    /* Hero */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      align-items: center;
+      gap: 34px;
+      padding: 32px 40px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-xl);
+      background:
+        radial-gradient(420px 300px at 17% 45%, rgba(255, 61, 95, 0.12), transparent 72%),
+        linear-gradient(150deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01) 45%, rgba(13, 17, 21, 0.96)),
+        var(--surface);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.34);
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0.09), transparent 24%);
+      opacity: 0.45;
+      mask: linear-gradient(#000, transparent 28%);
+    }
+
+    .pulse-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 270px;
+      height: 270px;
+      justify-self: center;
+    }
+
+    .pulse-stage::before {
+      content: "";
+      position: absolute;
+      inset: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 61, 95, 0.16), transparent 70%);
+      filter: blur(6px);
+      transition: opacity 0.4s;
+    }
+
+    .pulse-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.065);
+      stroke-width: 10;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#hrGradient);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 678.58;
+      stroke-dashoffset: 678.58;
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+      filter: drop-shadow(0 0 9px rgba(255, 61, 95, 0.48));
+    }
+
+    .pulse-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding-top: 4px;
+    }
+
+    .heart {
+      width: 20px;
+      height: 20px;
+      color: var(--accent);
+      opacity: 0.45;
+      transform-origin: 50% 58%;
+      transition: opacity 0.4s, filter 0.4s;
+      filter: drop-shadow(0 0 0 rgba(255, 61, 95, 0));
+    }
+
+    .heart svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+
+    .live .heart {
+      opacity: 1;
+      animation: beat var(--beat) ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(255, 61, 95, 0.55));
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      11% { transform: scale(1.13); }
+      23% { transform: scale(0.985); }
+      35% { transform: scale(1.055); }
+      52% { transform: scale(1); }
+    }
+
+    .bpm-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 7px;
+      min-height: 80px;
+    }
+
+    .bpm {
+      font-size: clamp(66px, 12vw, 88px);
+      line-height: 0.92;
+      font-weight: 780;
+      letter-spacing: -0.06em;
+      font-variant-numeric: tabular-nums;
+      transition: opacity 0.35s, color 0.35s;
+    }
+
+    .bpm.placeholder { color: var(--faint); opacity: 0.7; letter-spacing: -0.02em; font-weight: 600; }
+
+    .bpm-unit {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .bpm-empty {
+      color: var(--faint);
+      font-size: 12px;
+      font-weight: 550;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .hero-title {
+      margin: 6px 0 6px;
+      font-size: clamp(28px, 4.2vw, 40px);
+      font-weight: 750;
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+    }
+
+    .hero-caption {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 550;
+      transition: color 0.3s, border-color 0.3s, background 0.3s;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--faint);
+      flex: 0 0 auto;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .status-line[data-tone="live"] { color: #ffd6de; border-color: rgba(255, 61, 95, 0.3); background: rgba(255, 61, 95, 0.09); }
+    .status-line[data-tone="live"] .status-dot { background: var(--accent); box-shadow: 0 0 0 4px rgba(255, 61, 95, 0.14); animation: dotPulse calc(var(--beat) * 1.0) ease-in-out infinite; }
+    .status-line[data-tone="ok"] { color: #d2f8ea; border-color: rgba(0, 224, 138, 0.25); background: rgba(0, 224, 138, 0.07); }
+    .status-line[data-tone="ok"] .status-dot { background: var(--green); }
+    .status-line[data-tone="warn"] { color: #ffe4bd; border-color: rgba(255, 182, 72, 0.26); background: rgba(255, 182, 72, 0.07); }
+    .status-line[data-tone="warn"] .status-dot { background: var(--amber); }
+    .status-line[data-tone="off"] .status-dot { background: var(--faint); }
+
+    @keyframes dotPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 28px;
+      width: 100%;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .hero-meta-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .meta-label { color: var(--faint); font-size: 11px; }
+    .meta-value, .relative-time {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .relative-time.placeholder { color: var(--faint); font-weight: 500; }
+
+    /* Key metrics */
+    .vitals {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .vital {
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      padding: 18px 19px 17px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(180px 100px at 100% 0%, var(--card-glow, rgba(255, 255, 255, 0.05)), transparent 72%),
+        linear-gradient(155deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01)),
+        var(--surface);
+    }
+
+    .vital-spo2 { --card-accent: var(--cyan); --card-glow: rgba(74, 215, 230, 0.11); }
+    .vital-stress { --card-accent: var(--amber); --card-glow: rgba(255, 182, 72, 0.10); }
+    .vital-battery { --card-accent: var(--green); --card-glow: rgba(0, 224, 138, 0.10); }
+
+    .vital-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+    }
+
+    .vital-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--card-accent);
+      box-shadow: 0 0 10px var(--card-accent);
+      flex: 0 0 auto;
+    }
+
+    .vital-value {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 11px;
+      font-size: clamp(25px, 4vw, 33px);
+      font-weight: 730;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .vital-value.placeholder { color: var(--faint); font-weight: 550; letter-spacing: -0.01em; }
+
+    .vital-sub {
+      margin-top: 8px;
+      min-height: 15px;
+      color: var(--faint);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Panels */
+    .panel {
+      padding: 20px 21px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008)),
+        var(--surface);
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .section-heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .chart-title, .detail-title { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+    .chart-sub, .detail-meta {
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 242px;
+      width: 100%;
+      border-radius: var(--radius-md);
+      background: radial-gradient(ellipse at 50% 100%, rgba(255, 61, 95, 0.055), transparent 68%);
+    }
+
+    #chart { display: block; width: 100%; height: 100%; }
+
+    .chart-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--faint);
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    /* Sleep and HRV */
+    .health-panel { display: grid; gap: 16px; min-width: 0; }
+    .health-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .health-heading h3 { margin: 0; font-size: 15px; font-weight: 650; }
+    .health-muted { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .health-status { color: #b6b9ff; font-size: 13px; font-weight: 650; }
+    .health-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+    .health-stat { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.025); }
+    .health-stat dt { font-size: 11px; color: var(--muted); }
+    .health-stat dd { margin: 7px 0 0; font-size: clamp(14px, 2vw, 19px); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .health-plot { display: grid; gap: 5px; min-width: 0; }
+    .health-track-row { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 8px; }
+    .health-track-label { font-size: 11px; color: var(--muted); }
+    .health-track { position: relative; height: 23px; border-radius: 4px; background: rgba(255,255,255,.045); }
+    .health-segment { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; min-width: 1px; }
+    .health-segment[data-stage="awake"] { background: #ffb648; }
+    .health-segment[data-stage="rem"] { background: #4ad7e6; }
+    .health-segment[data-stage="light"] { background: #8196ef; }
+    .health-segment[data-stage="deep"] { background: #a286dc; }
+    .health-axis { display: flex; justify-content: space-between; gap: 6px; margin-left: 50px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .health-corrections { border-top: 1px solid var(--line); padding-top: 12px; }
+    .health-corrections summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+    .health-corrections ul { list-style: none; padding: 0; margin: 8px 0 0; max-height: 180px; overflow: auto; }
+    .health-corrections li { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 7px 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .health-corrections strong { color: var(--text); font-weight: 600; }
+    .sleep-score-summary { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .sleep-score-points { min-width: 104px; color: var(--text); font-size: 44px; font-weight: 750; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+    .sleep-score-points small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+    .sleep-score-copy { display: grid; flex: 1 1 240px; gap: 4px; min-width: 0; }
+    .sleep-score-breakdown { display: grid; gap: 11px; }
+    .sleep-score-item { display: grid; grid-template-columns: minmax(112px, 1.05fr) minmax(0, 2fr) 84px; align-items: center; gap: 12px; font-size: 12px; }
+    .sleep-score-label { min-width: 0; color: var(--muted); }
+    .sleep-score-label small { display: block; margin-top: 2px; color: var(--faint); font-size: 10px; line-height: 1.35; }
+    .sleep-score-bar { height: 7px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.07); }
+    .sleep-score-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4ad7e6, #8196ef); }
+    .sleep-score-value { color: var(--text); text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sleep-score-value small { margin-left: 4px; color: var(--muted); font-size: 10px; font-weight: 450; }
+    .hrv-plot { position: relative; height: 142px; margin-left: 50px; border-bottom: 1px solid var(--line-strong); background: rgba(255,255,255,.025); }
+    .hrv-bar { position: absolute; bottom: 0; width: clamp(2px, .6%, 6px); transform: translateX(-50%); background: var(--cyan); border-radius: 3px 3px 0 0; }
+    .hrv-bar[data-valid="false"] { background: var(--faint); }
+    .hrv-scale { position: absolute; right: calc(100% + 8px); font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .hrv-band { position: absolute; left: 0; right: 0; background: rgba(74,215,230,.08); border-block: 1px dashed rgba(74,215,230,.25); pointer-events: none; }
+    .health-refresh { background: none; border: 0; color: var(--cyan); padding: 4px; cursor: pointer; font-size: 12px; }
+    .health-refresh:disabled { color: var(--faint); cursor: default; }
+    @media (max-width: 760px) {
+      .health-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .sleep-score-item { grid-template-columns: minmax(96px, 1.1fr) minmax(0, 1.4fr) 76px; gap: 8px; }
+    }
+
+    /* Today stats */
+    .detail-section { display: flex; flex-direction: column; gap: 12px; }
+
+    .detail-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 2px;
+    }
+
+    .today-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .detail-list { margin: 0; padding: 0; }
+
+    .today-list .detail-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+      min-height: 112px;
+      padding: 16px 17px 15px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008)),
+        var(--surface);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+    }
+
+    .today-list .detail-row dt {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 550;
+      letter-spacing: 0.03em;
+    }
+
+    .today-list .detail-row dd {
+      margin: 0;
+      min-width: 0;
+      color: var(--text);
+      text-align: left;
+      font-size: clamp(18px, 2.4vw, 23px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-row dd.placeholder { color: var(--faint); font-weight: 500; }
+    .detail-row dd small { display: block; margin-top: 6px; color: var(--faint); font-size: 11px; font-weight: 450; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .detail-panel { padding: 17px 20px 8px; }
+    .panel-label { margin-bottom: 4px; color: var(--faint); font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+
+    .detail-panel .detail-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+      min-width: 0;
+    }
+
+    .detail-panel .detail-row:last-child { border-bottom: none; }
+    .detail-panel .detail-row dt { margin: 0; color: var(--muted); font-size: 12px; flex: 0 0 auto; }
+    .detail-panel .detail-row dd {
+      margin: 0;
+      min-width: 0;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .timing-panel { padding: 10px 20px 8px; }
+    .timing-list .detail-row { padding: 10px 0; }
+    .timing-list .detail-row dd { font-family: var(--mono); font-size: 12px; }
+    .timing-list .detail-row dd small { font-family: var(--sans); }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 20px;
+      padding: 16px 2px 0;
+      border-top: 1px solid var(--line);
+      color: var(--faint);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    footer code { font-family: var(--mono); color: var(--muted); }
+
+    /* Auth */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(4, 6, 8, 0.86);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .auth-panel {
+      width: min(100%, 400px);
+      padding: 28px 26px 24px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-xl);
+      background:
+        radial-gradient(260px 180px at 50% 0%, rgba(255, 61, 95, 0.12), transparent 70%),
+        var(--surface-raised);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.44);
+      text-align: center;
+    }
+
+    .auth-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 50px;
+      height: 50px;
+      margin-bottom: 18px;
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(145deg, #ff5068, #ff714a);
+      box-shadow: 0 14px 34px rgba(255, 61, 95, 0.28);
+    }
+
+    .auth-mark svg { width: 24px; height: 24px; fill: currentColor; }
+    .auth-panel h1 { margin: 0 0 8px; font-size: 23px; letter-spacing: -0.025em; }
+    .auth-panel p { margin: 0 0 24px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+    .auth-panel label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .auth-panel input {
+      width: 100%;
+      height: 48px;
+      padding: 0 15px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      outline: none;
+      font-family: var(--mono);
+      font-size: 13px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .auth-panel input:focus { border-color: rgba(255, 61, 95, 0.65); background: rgba(255, 255, 255, 0.06); }
+    .auth-panel input::placeholder { color: var(--faint); }
+
+    .auth-actions { display: flex; gap: 10px; margin-top: 14px; }
+
+    .primary-btn, .ghost-btn {
+      height: 46px;
+      border-radius: 13px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: opacity 0.2s, transform 0.1s, background 0.2s;
+    }
+
+    .primary-btn {
+      flex: 1;
+      border: none;
+      color: #fff;
+      background: linear-gradient(145deg, #ff5068, #ff6a4b);
+      box-shadow: 0 12px 26px rgba(255, 61, 95, 0.22);
+    }
+
+    .primary-btn:active { transform: scale(0.985); }
+    .primary-btn:disabled { opacity: 0.55; cursor: default; }
+
+    .ghost-btn {
+      padding: 0 18px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .auth-error {
+      min-height: 20px;
+      margin-top: 14px;
+      color: #ff8aa0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Device actions page */
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 13px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    .nav-btn:hover { color: var(--text); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.065); }
+    .nav-btn:active { transform: scale(0.97); }
+    .nav-btn.is-active { color: #ffd6de; border-color: rgba(255, 61, 95, 0.3); background: rgba(255, 61, 95, 0.1); }
+    .nav-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+
+    .actions-page { gap: 20px; }
+    .action-hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 2px 0;
+    }
+    .action-hero-copy { min-width: 0; }
+    .page-title {
+      margin: 5px 0 8px;
+      font-size: clamp(27px, 4vw, 36px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    .page-caption {
+      max-width: 620px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .action-hero .status-line { flex: 0 0 auto; margin-bottom: 4px; }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .action-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 22px 22px 20px;
+      border-radius: var(--radius-lg);
+    }
+    .action-card-head { display: flex; align-items: center; gap: 12px; }
+    .action-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 61, 95, 0.18);
+      border-radius: 13px;
+      color: #ffd3db;
+      background: linear-gradient(145deg, rgba(255, 61, 95, 0.26), rgba(255, 122, 77, 0.08));
+      flex: 0 0 auto;
+    }
+    .action-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .action-icon-notify {
+      color: #c9f7ff;
+      border-color: rgba(74, 215, 230, 0.18);
+      background: linear-gradient(145deg, rgba(74, 215, 230, 0.24), rgba(74, 215, 230, 0.06));
+    }
+    .action-card h2 { margin: 3px 0 0; font-size: 19px; letter-spacing: -0.02em; }
+    .action-desc { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .field-hint { color: var(--faint); font-size: 11px; line-height: 1.45; }
+    .action-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      outline: none;
+      font-size: 13px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .action-input::placeholder { color: var(--faint); }
+    .action-input:focus { border-color: rgba(255, 61, 95, 0.65); background: rgba(255, 255, 255, 0.06); }
+    select.action-input {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 38px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2384909e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 13px center;
+      background-size: 15px;
+      cursor: pointer;
+    }
+    textarea.action-input {
+      min-height: 112px;
+      padding: 12px 14px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-row input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+    .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+    .action-buttons .primary-btn { flex: 1 1 140px; padding: 0 18px; }
+    .action-buttons .ghost-btn { flex: 0 0 auto; height: 46px; }
+    .action-buttons .ghost-btn:disabled { opacity: 0.55; cursor: default; }
+
+    .public-card { grid-column: 1 / -1; }
+    .public-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      margin-top: auto;
+    }
+    .public-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      padding: 0 20px;
+      text-decoration: none;
+    }
+    .public-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .public-toggle input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .public-toggle-track {
+      position: relative;
+      flex: 0 0 auto;
+      width: 46px;
+      height: 27px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .public-toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .public-toggle input:checked + .public-toggle-track {
+      border-color: rgba(255, 61, 95, 0.55);
+      background: rgba(255, 61, 95, 0.22);
+    }
+    .public-toggle input:checked + .public-toggle-track::after {
+      transform: translateX(19px);
+      background: #ff8b9d;
+    }
+    .public-toggle input:focus-visible + .public-toggle-track {
+      outline: 2px solid rgba(255, 255, 255, 0.65);
+      outline-offset: 3px;
+    }
+    .public-toggle input:disabled + .public-toggle-track { opacity: 0.5; cursor: default; }
+    .public-toggle strong { display: block; font-size: 12.5px; }
+    .public-toggle small { display: block; margin-top: 2px; color: var(--faint); font-size: 11px; line-height: 1.4; }
+    .public-card .public-toggle { flex: 1 1 260px; }
+    .visitor-settings { display: grid; gap: 10px; margin: 14px 0 0; padding: 12px; border: 1px solid var(--border, #64748b55); border-radius: 8px; }
+    .visitor-settings legend { padding: 0 4px; }
+    .visitor-settings-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .visitor-settings-row label { display: inline-flex; align-items: center; gap: 6px; }
+    .visitor-settings-row .action-input { width: auto; }
+
+    /* Incident management page */
+    .incident-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .incident-form { display: flex; flex-direction: column; gap: 13px; }
+    .incident-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .incident-updates-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .incident-updates-section[hidden] { display: none; }
+    .incident-updates-head { display: flex; flex-direction: column; gap: 2px; }
+    .incident-updates-title { margin: 0; color: var(--text); font-size: 12px; font-weight: 650; }
+    .incident-updates-section .field-hint { margin-top: 2px; }
+    input[type="datetime-local"].action-input { color-scheme: dark; }
+    .incident-list-panel { display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 16px; }
+    .incident-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .incident-list-panel .commands-empty { padding: 26px 0 20px; }
+    .managed-incidents { display: flex; flex-direction: column; gap: 10px; }
+    .incident-group-title { margin: 2px 0 -1px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: 0.04em; }
+    .managed-incident {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 13px 14px 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .managed-incident[data-ongoing="true"] { border-color: rgba(255, 182, 72, 0.24); background: rgba(255, 182, 72, 0.04); }
+    .managed-incident-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; }
+    .managed-incident-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .managed-incident-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: 0 0 7px; }
+    .managed-incident-dot.tone-blue { background: var(--cyan); }
+    .managed-incident-dot.tone-amber { background: var(--amber); }
+    .managed-incident-dot.tone-red { background: var(--accent); }
+    .managed-incident-dot.tone-green { background: var(--green); }
+    .managed-incident-dot.tone-gray { background: var(--faint); }
+    .managed-incident-title { font-size: 13px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+    .incident-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .incident-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 10px;
+      font-weight: 650;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .incident-badge.ongoing { color: #ffe4bd; border-color: rgba(255, 182, 72, 0.25); background: rgba(255, 182, 72, 0.07); }
+    .incident-badge.resolved { color: #d2f8ea; border-color: rgba(0, 224, 138, 0.22); background: rgba(0, 224, 138, 0.06); }
+    .incident-badge.auto { color: #cdeff5; border-color: rgba(74, 215, 230, 0.2); background: rgba(74, 215, 230, 0.05); }
+    .incident-badge.manual { color: #ffd3db; border-color: rgba(255, 61, 95, 0.22); background: rgba(255, 61, 95, 0.06); }
+    .managed-incident-meta { color: var(--faint); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+    .managed-incident-summary { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+    .managed-incident-timeline { list-style: none; margin: 10px 0 0; padding: 0; }
+    .managed-incident-update { position: relative; padding: 0 0 10px 14px; }
+    .managed-incident-update:last-child { padding-bottom: 0; }
+    .managed-incident-update::before {
+      content: ''; position: absolute; width: 6px; height: 6px; left: -2px; top: 5px;
+      border-radius: 50%; background: currentColor;
+    }
+    .managed-incident-update:not(:last-child)::after {
+      content: ''; position: absolute; top: 14px; bottom: -3px; left: 0;
+      width: 1px; background: currentColor; opacity: .25;
+    }
+    .managed-incident-update time, .managed-incident-update strong { display: block; }
+    .managed-incident-update time { font-variant-numeric: tabular-nums; }
+
+    .managed-incident-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1px; }
+    .mini-btn {
+      height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.035);
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .mini-btn:hover { color: var(--text); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.07); }
+    .mini-btn.primary { color: #ffe4bd; border-color: rgba(255, 182, 72, 0.28); background: rgba(255, 182, 72, 0.08); }
+    .mini-btn:disabled { opacity: 0.55; cursor: default; }
+
+    .commands-panel { padding: 8px 20px 12px; }
+    .command-feedback {
+      margin: 10px 0 4px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .command-feedback[data-tone="ok"] { color: #d2f8ea; border-color: rgba(0, 224, 138, 0.24); background: rgba(0, 224, 138, 0.07); }
+    .command-feedback[data-tone="error"] { color: #ffb3c1; border-color: rgba(255, 61, 95, 0.26); background: rgba(255, 61, 95, 0.08); }
+    .command-feedback[data-tone="info"] { color: #cdeff5; border-color: rgba(74, 215, 230, 0.22); background: rgba(74, 215, 230, 0.06); }
+    .commands-empty { padding: 24px 0 22px; color: var(--faint); font-size: 12px; text-align: center; }
+    .command-list { display: flex; flex-direction: column; }
+    .command-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    }
+    .command-item:last-child { border-bottom: none; }
+    .command-main { display: flex; gap: 12px; min-width: 0; flex: 1; }
+    .command-glyph {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: #ffd3db;
+      background: rgba(255, 61, 95, 0.08);
+      flex: 0 0 auto;
+    }
+    .command-glyph[data-kind="notify"] { color: #c9f7ff; background: rgba(74, 215, 230, 0.08); }
+    .command-glyph svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .command-summary { min-width: 0; flex: 1; }
+    .command-name { color: var(--text); font-size: 13px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+    .command-sub { margin-top: 4px; color: var(--muted); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .command-meta { margin-top: 5px; color: var(--faint); font-size: 10.5px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .command-meta-error { color: #ff8aa0; }
+    .command-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: 0 0 auto; text-align: right; }
+    .command-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .command-status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.85; }
+    .command-status[data-status="queued"] { color: #ffe4bd; border-color: rgba(255, 182, 72, 0.25); background: rgba(255, 182, 72, 0.07); }
+    .command-status[data-status="sent"] { color: #cdeff5; border-color: rgba(74, 215, 230, 0.22); background: rgba(74, 215, 230, 0.06); }
+    .command-status[data-status="succeeded"] { color: #d2f8ea; border-color: rgba(0, 224, 138, 0.24); background: rgba(0, 224, 138, 0.07); }
+    .command-status[data-status="failed"] { color: #ffb3c1; border-color: rgba(255, 61, 95, 0.26); background: rgba(255, 61, 95, 0.08); }
+    .command-status[data-status="expired"], .command-status[data-status="canceled"] { color: var(--faint); }
+    .command-rtt { color: var(--faint); font-family: var(--mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 760px) {
+      .shell { padding: 0 15px 32px; }
+      .topbar { padding: 18px 0 16px; }
+      .top-date { display: none; }
+      .hero-card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 16px;
+        padding: 24px 20px 22px;
+        border-radius: 26px;
+      }
+      .pulse-stage { width: 232px; height: 232px; }
+      .pulse-stage::before { inset: 28px; }
+      .bpm { font-size: 72px; }
+      .bpm-row { min-height: 70px; }
+      .hero-copy { align-items: center; text-align: center; }
+      .hero-title { margin-top: 4px; font-size: 28px; }
+      .hero-caption { margin-bottom: 14px; font-size: 12px; }
+      .hero-meta { justify-content: center; gap: 10px 24px; margin-top: 16px; padding-top: 15px; }
+      .hero-meta-item { align-items: center; }
+      .vitals { gap: 10px; }
+      .vital { padding: 14px 13px 13px; border-radius: 18px; }
+      .vital-label { font-size: 10px; gap: 5px; }
+      .vital-value { font-size: 23px; margin-top: 9px; }
+      .vital-sub { font-size: 10px; margin-top: 6px; }
+      .panel { padding: 16px 15px; border-radius: 20px; }
+      .chart-box { height: 210px; }
+      .today-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .today-list .detail-row { min-height: 104px; padding: 14px 14px 13px; }
+      .detail-grid { grid-template-columns: 1fr; gap: 12px; }
+      .detail-panel { padding: 15px 16px 6px; }
+      .action-hero { flex-direction: column; align-items: flex-start; gap: 12px; padding-top: 8px; }
+      .action-hero .status-line { margin-bottom: 0; }
+      .action-grid { grid-template-columns: 1fr; gap: 12px; }
+      .action-card { padding: 18px 16px 16px; gap: 14px; }
+      .incident-layout { grid-template-columns: 1fr; gap: 12px; }
+      .incident-list-panel { padding: 16px 14px 12px; }
+      .nav-btn { width: 38px; padding: 0; justify-content: center; gap: 0; }
+      .nav-btn span { display: none; }
+      .top-actions { gap: 8px; }
+      .commands-panel { padding: 6px 14px 8px; }
+      .command-item { gap: 10px; }
+      .command-glyph { width: 30px; height: 30px; border-radius: 10px; }
+    }
+
+    @media (max-width: 380px) {
+      .shell { padding-left: 12px; padding-right: 12px; }
+      .vital-value { font-size: 20px; }
+      .vital { padding: 12px 10px; }
+      .brand-sub { display: none; }
+      .nav-btn { padding: 0 10px; }
+      .incident-form-row { grid-template-columns: 1fr; }
+      .command-glyph { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live .heart, .status-line[data-tone="live"] .status-dot { animation: none; }
+      .ring-progress, .bpm, .status-line, .status-dot { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-7.5-11A4.4 4.4 0 0 1 9 5.6c1.5 0 2.6.8 3 1.7.4-.9 1.5-1.7 3-1.7a4.4 4.4 0 0 1 4.5 4.4C19.5 16.3 12 21 12 21z"/></svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">KAIRO</span>
+          <span class="brand-sub">Live Dashboard</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="top-date" id="todayDate"></span>
+        <button class="nav-btn" id="controlsBtn" type="button" aria-label="打开设备操作" title="设备操作" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <span id="controlsBtnLabel">设备操作</span>
+        </button>
+        <button class="nav-btn" id="incidentsBtn" type="button" aria-label="打开事件管理" title="事件管理" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+          <span id="incidentsBtnLabel">事件管理</span>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="重新配置中继令牌" title="重新配置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.96 19.3a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.94a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.06 4.65a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.63.76 1.06 1.44 1.03H21a2 2 0 1 1 0 4h-.09c-.68-.03-1.24.4-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard" id="livePage">
+      <section class="hero-card" aria-live="polite">
+        <div class="pulse-stage" aria-hidden="true">
+          <svg class="pulse-ring-svg" viewBox="0 0 260 260">
+            <defs>
+              <linearGradient id="hrGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff3d5f" />
+                <stop offset="100%" stop-color="#ff8a55" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="130" cy="130" r="108" />
+            <circle class="ring-progress" id="hrRing" cx="130" cy="130" r="108" stroke-dasharray="678.58" stroke-dashoffset="678.58" />
+          </svg>
+          <div class="pulse-inner">
+            <div class="heart">
+              <svg viewBox="0 0 100 100"><path d="M50 86.5S12.5 62 12.5 33.5C12.5 20.2 22.8 11 34.2 11c6.8 0 12.5 3.4 15.8 8.8C53.3 14.4 59 11 65.8 11 77.2 11 87.5 20.2 87.5 33.5 87.5 62 50 86.5 50 86.5z"/></svg>
+            </div>
+            <div class="bpm-row" id="bpmRow" hidden>
+              <span class="bpm placeholder" id="bpm">--</span>
+              <span class="bpm-unit">BPM</span>
+            </div>
+            <span class="bpm-empty" id="bpmEmpty">暂无心率</span>
+          </div>
+        </div>
+
+        <div class="hero-copy">
+          <span class="kicker">实时心率</span>
+          <h1 class="hero-title">此刻状态</h1>
+          <p class="hero-caption">来自 Kairo 手环的实时生命体征</p>
+          <div class="status-line" id="statusLine" data-tone="off">
+            <span class="status-dot"></span>
+            <span id="statusText">等待连接</span>
+          </div>
+          <div class="hero-meta">
+            <div class="hero-meta-item">
+              <span class="meta-label">设备</span>
+              <span class="meta-value" id="deviceName">正在读取设备信息…</span>
+            </div>
+            <div class="hero-meta-item">
+              <span class="meta-label">最近更新</span>
+              <span class="relative-time placeholder" id="updated">--</span>
+              <span id="updatedSub" hidden></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="vitals" aria-label="关键指标">
+        <article class="vital vital-spo2">
+          <span class="vital-label">血氧 SpO₂</span>
+          <div class="vital-value placeholder" id="spo2">--</div>
+          <div class="vital-sub" id="spo2Sub"></div>
+        </article>
+        <article class="vital vital-stress">
+          <span class="vital-label">压力</span>
+          <div class="vital-value placeholder" id="stress">--</div>
+          <div class="vital-sub" id="stressSub"></div>
+        </article>
+        <article class="vital vital-battery">
+          <span class="vital-label">手环电量</span>
+          <div class="vital-value placeholder" id="battery">--</div>
+          <div class="vital-sub" id="batterySub"></div>
+        </article>
+      </section>
+
+      <section class="panel" aria-label="心率趋势">
+        <div class="chart-head">
+          <div class="section-heading">
+            <span class="kicker">Trend</span>
+            <span class="chart-title">心率趋势</span>
+          </div>
+          <span class="chart-sub">最近 2 分钟</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart"></canvas>
+          <div class="chart-empty" id="chartEmpty">等待手环上报心率数据…</div>
+        </div>
+      </section>
+
+      <section class="detail-section" aria-label="睡眠与心率变异性">
+        <div class="detail-head">
+          <div class="section-heading"><span class="detail-title">睡眠与 HRV</span></div>
+          <div><span class="detail-meta" id="healthSync" role="status">等待历史同步</span> <button class="health-refresh" id="healthRefresh" type="button">刷新</button></div>
+        </div>
+        <article class="panel health-panel">
+          <div class="health-heading"><h3>实时睡眠分期</h3><span class="health-status" id="sleepLiveState">等待睡眠状态</span></div>
+          <div class="health-muted" id="sleepLiveMeta">等待 30 秒分期记录</div>
+          <div class="health-plot" id="sleepLivePlot" aria-label="暂定睡眠阶段时间轴"></div>
+          <dl class="health-stats" id="sleepLiveStats"></dl>
+          <details class="health-corrections" id="sleepCorrections" hidden>
+            <summary id="sleepCorrectionCount">阶段修正</summary>
+            <ul id="sleepCorrectionList"></ul>
+          </details>
+        </article>
+        <article class="panel health-panel">
+          <div class="health-heading"><h3>睡眠评分</h3><span class="health-status" id="sleepScoreState">等待最终睡眠</span></div>
+          <div class="sleep-score-summary">
+            <div class="sleep-score-points" id="sleepScoreValue">—</div>
+            <div class="sleep-score-copy">
+              <div class="health-muted" id="sleepScoreMeta">等待最终分期快照</div>
+              <div class="health-muted" id="sleepScoreMetaExtra"></div>
+            </div>
+          </div>
+          <div class="sleep-score-breakdown" id="sleepScoreBreakdown"></div>
+          <div class="health-muted" id="sleepScoreLimits"></div>
+        </article>
+        <article class="panel health-panel">
+          <div class="health-heading"><h3>最近一次最终睡眠报告</h3><span class="health-status" id="sleepFinalDate">等待最终报告</span></div>
+          <dl class="health-stats" id="sleepFinalStats"></dl>
+          <div class="health-muted" id="sleepFinalMeta"></div>
+          <div class="health-plot" id="sleepFinalPlot" aria-label="最终睡眠阶段时间轴"></div>
+          <dl class="health-stats" id="sleepFinalStages"></dl>
+        </article>
+        <article class="panel health-panel">
+          <div class="health-heading"><h3>最近一次小睡</h3><span class="health-status" id="sleepNapDate">暂无小睡</span></div>
+          <dl class="health-stats" id="sleepNapStats"></dl>
+          <div class="health-muted" id="sleepNapMeta">小睡会话单独展示，不计入每日睡眠评分</div>
+          <div class="health-plot" id="sleepNapPlot" aria-label="小睡阶段时间轴"></div>
+          <dl class="health-stats" id="sleepNapStages"></dl>
+        </article>
+        <article class="panel health-panel">
+          <div class="health-heading"><h3>心率变异性 HRV · RMSSD</h3><span class="health-status" id="hrvState">等待测量</span></div>
+          <dl class="health-stats" id="hrvStats"></dl>
+          <div class="health-muted" id="hrvMeta">等待周期历史</div>
+          <div id="hrvTrend" aria-label="HRV 周期测量时间轴"></div>
+          <dl class="health-stats" id="hrvNightStats"></dl>
+          <div class="health-muted" id="hrvNightMeta"></div>
+        </article>
+      </section>
+
+      <section class="detail-section" aria-label="今日活动汇总">
+        <div class="detail-head">
+          <div class="section-heading">
+            <span class="kicker">Today</span>
+            <span class="detail-title">今日活动</span>
+          </div>
+          <span class="detail-meta" id="todayMeta">等待今日汇总</span>
+        </div>
+        <dl class="detail-list today-list" id="todayList"></dl>
+      </section>
+
+      <section class="detail-section" aria-label="更多指标与设备状态">
+        <div class="detail-head">
+          <div class="section-heading">
+            <span class="kicker">Overview</span>
+            <span class="detail-title">更多数据</span>
+          </div>
+          <span class="detail-meta" id="metricsMeta">—</span>
+        </div>
+        <div class="detail-grid">
+          <div class="panel detail-panel">
+            <div class="panel-label">实时指标</div>
+            <dl class="detail-list" id="metricList"></dl>
+          </div>
+          <div class="panel detail-panel">
+            <div class="panel-label">设备状态</div>
+            <dl class="detail-list" id="stateList"></dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="detail-section" aria-label="上行链路耗时">
+        <div class="detail-head">
+          <div class="section-heading">
+            <span class="kicker">Telemetry</span>
+            <span class="detail-title">上行链路耗时</span>
+          </div>
+          <span class="detail-meta" id="timingMeta">等待数据</span>
+        </div>
+        <div class="panel detail-panel timing-panel">
+          <dl class="detail-list timing-list" id="timingList"></dl>
+        </div>
+      </section>
+
+      <footer>
+        <span>会话 <code id="sessionShort">—</code></span>
+        <span>最近同步 <span id="syncTime">—</span></span>
+      </footer>
+    </main>
+
+    <main class="dashboard actions-page" id="actionsPage" hidden>
+      <section class="action-hero" aria-labelledby="actionsTitle">
+        <div class="action-hero-copy">
+          <span class="kicker">Device Actions</span>
+          <h1 class="page-title" id="actionsTitle">设备操作</h1>
+          <p class="page-caption">点击发送振动或本地通知，通知标题和内容都可以自己写。命令 5 分钟内有效，手环离线时会排队等待重连。</p>
+        </div>
+        <div class="status-line" id="actionDeviceStatus" data-tone="off">
+          <span class="status-dot"></span>
+          <span id="actionDeviceText">正在读取设备状态…</span>
+        </div>
+      </section>
+
+      <div class="action-grid">
+        <section class="panel action-card" aria-labelledby="vibrateTitle">
+          <div class="action-card-head">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M2 11v2M20 9v6M22 11v2"/></svg>
+            </span>
+            <div>
+              <span class="kicker">Vibrate</span>
+              <h2 id="vibrateTitle">振动</h2>
+            </div>
+          </div>
+          <p class="action-desc">选一个振动节奏，点一下让手环立刻振动；也可以随时停止当前振动。</p>
+          <div class="field">
+            <label for="vibratePreset">振动模式</label>
+            <select class="action-input" id="vibratePreset">
+              <option value="alert" selected>提醒（alert）</option>
+              <option value="click">轻点（click）</option>
+              <option value="double_click">双击（double_click）</option>
+              <option value="heavy">重振（heavy）</option>
+              <option value="tick">轻震（tick）</option>
+              <option value="duration_1000">长振 1 秒</option>
+            </select>
+          </div>
+          <div class="action-buttons">
+            <button class="primary-btn" id="vibrateSendBtn" type="button">发送振动</button>
+            <button class="ghost-btn" id="vibrateCancelBtn" type="button">停止振动</button>
+          </div>
+        </section>
+
+        <section class="panel action-card" aria-labelledby="notifyTitle">
+          <div class="action-card-head">
+            <span class="action-icon action-icon-notify" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            </span>
+            <div>
+              <span class="kicker">Notification</span>
+              <h2 id="notifyTitle">通知</h2>
+            </div>
+          </div>
+          <p class="action-desc">在手表上显示一条本地通知，标题和正文由你决定。</p>
+          <form id="notifyForm" novalidate>
+            <div class="field">
+              <label for="notifyTitleInput">通知标题</label>
+              <input class="action-input" id="notifyTitleInput" type="text" autocomplete="off" placeholder="例如：该喝水了" />
+              <span class="field-hint">可选，标题与内容至少填写一项；最多 63 字节，超长自动截断</span>
+            </div>
+            <div class="field">
+              <label for="notifyBodyInput">通知内容</label>
+              <textarea class="action-input" id="notifyBodyInput" rows="4" placeholder="写点想提醒自己的内容…"></textarea>
+              <span class="field-hint">最多 255 字节，超长会自动截断</span>
+            </div>
+            <label class="check-row" for="notifyVibrate">
+              <input id="notifyVibrate" type="checkbox" checked />
+              <span>通知时同时振动</span>
+            </label>
+            <div class="action-buttons">
+              <button class="primary-btn" id="notifySendBtn" type="submit">发送通知</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel action-card public-card" aria-labelledby="publicPageTitle">
+          <div class="action-card-head">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </span>
+            <div>
+              <span class="kicker">Public · 似了吗</span>
+              <h2 id="publicPageTitle">公开状态页</h2>
+            </div>
+          </div>
+          <p class="action-desc">公开只读的轻量页面：只通过 SSE 推送 5 分钟均值脱敏后的存活、睡眠和近似心率，不暴露精确分期、HRV 或设备信息。</p>
+          <div class="public-card-actions">
+            <a class="primary-btn public-link" href="/silema" target="_blank" rel="noopener">打开「似了吗」↗</a>
+            <label class="public-toggle" for="privacyToggle">
+              <input id="privacyToggle" type="checkbox" />
+              <span class="public-toggle-track" aria-hidden="true"></span>
+              <span>
+                <strong id="privacyTitle">读取中…</strong>
+                <small id="privacyHint">手动隐身会立即隐藏对外页面上的状态</small>
+              </span>
+            </label>
+          </div>
+          <section aria-label="公开页互动设置">
+            <fieldset id="visitorSettings" class="visitor-settings" disabled>
+              <legend>公开页互动</legend>
+              <div class="visitor-settings-row">
+                <label><input id="visitorPokeEnabled" type="checkbox">允许戳一戳</label>
+                <label><input id="visitorPokeVibrate" type="checkbox">戳一戳时振动</label>
+              </div>
+              <div class="visitor-settings-row">
+                <label><input id="visitorFeedEnabled" type="checkbox">允许投喂</label>
+                <label><input id="visitorFeedVibrate" type="checkbox">投喂时振动</label>
+              </div>
+              <div class="visitor-settings-row">
+                <label>免打扰开始 <input id="visitorQuietStart" class="action-input" type="time" value="00:00"></label>
+                <label>结束 <input id="visitorQuietEnd" class="action-input" type="time" value="09:00"></label>
+              </div>
+              <small>北京时间 · 起止相同时关闭定时免打扰</small>
+              <div class="visitor-settings-row"><button id="visitorSettingsSave" class="primary-btn" type="button">保存互动设置</button></div>
+            </fieldset>
+            <p id="visitorSettingsHint" class="action-desc" role="status"></p>
+          </section>
+        </section>
+      </div>
+
+      <section class="detail-section" aria-label="最近命令">
+        <div class="detail-head">
+          <div class="section-heading">
+            <span class="kicker">History</span>
+            <span class="detail-title">最近命令</span>
+          </div>
+          <span class="detail-meta" id="commandsMeta">等待同步</span>
+        </div>
+        <div class="panel commands-panel">
+          <div class="command-feedback" id="commandFeedback" role="status" aria-live="polite" hidden></div>
+          <div class="commands-empty" id="commandsEmpty">还没有发送过设备命令</div>
+          <div class="command-list" id="commandList"></div>
+        </div>
+      </section>
+
+      <footer>
+        <span>设备操作 <code>vibrate / notify</code></span>
+        <span>命令状态实时同步</span>
+      </footer>
+    </main>
+
+    <main class="dashboard actions-page" id="incidentsPage" hidden>
+      <section class="action-hero" aria-labelledby="incidentsPageTitle">
+        <div class="action-hero-copy">
+          <span class="kicker">Incident Management</span>
+          <h1 class="page-title" id="incidentsPageTitle">事件管理</h1>
+          <p class="page-caption">维护「似了吗」公开状态页的事件公告。手动事件会立即推送并展示在公开状态页；系统自动检测的事件在列表中只读展示。</p>
+        </div>
+        <button class="ghost-btn" id="incidentsRefreshBtn" type="button">刷新列表</button>
+      </section>
+
+      <div class="incident-layout">
+        <section class="panel action-card incident-form-card" aria-labelledby="incidentFormTitle">
+          <div class="action-card-head">
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 8v5"/><path d="M12 16.5h.01"/><circle cx="12" cy="12" r="9"/></svg>
+            </span>
+            <div>
+              <span class="kicker">Editor</span>
+              <h2 id="incidentFormTitle">新建事件</h2>
+            </div>
+          </div>
+          <p class="action-desc">时间按北京时间精确到分钟记录；已结束的手动事件可以通过下方列表重新编辑内容。</p>
+          <form class="incident-form" id="incidentForm" novalidate>
+            <div class="incident-form-row">
+              <div class="field">
+                <label for="incidentComponent">影响组件</label>
+                <select class="action-input" id="incidentComponent">
+                  <option value="core_vitality">核心服务</option>
+                  <option value="consciousness">清醒状态</option>
+                  <option value="cardiac_pump">心率监测</option>
+                  <option value="sleep_recovery">睡眠质量</option>
+                  <option value="kairo_telemetry">手表上下行链路</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="incidentKind">事件类型</label>
+                <select class="action-input" id="incidentKind">
+                  <option value="info">信息公告</option>
+                  <option value="maintenance">计划维护</option>
+                  <option value="high_load">高负载</option>
+                  <option value="degraded">服务降级</option>
+                  <option value="outage">服务中断</option>
+                  <option value="disconnected">链路失联</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="incidentTitleInput">事件标题</label>
+              <input class="action-input" id="incidentTitleInput" type="text" maxlength="80" autocomplete="off" placeholder="例如：手环数据同步延迟" />
+            </div>
+            <div class="field">
+              <label for="incidentSummaryInput">事件说明</label>
+              <textarea class="action-input" id="incidentSummaryInput" maxlength="500" rows="3" placeholder="说明影响范围、当前进展或恢复情况…"></textarea>
+            </div>
+            <div class="incident-form-row">
+              <div class="field">
+                <label for="incidentStartInput">开始时间</label>
+                <input class="action-input" id="incidentStartInput" type="datetime-local" />
+              </div>
+              <div class="field">
+                <label for="incidentEndInput">结束时间（可选）</label>
+                <input class="action-input" id="incidentEndInput" type="datetime-local" />
+              </div>
+            </div>
+            <span class="field-hint">留空结束时间会保持「进行中」。已结束的手动事件如需重新开启，请新建一条事件。</span>
+            <div class="incident-updates-section" id="incidentUpdatesSection" hidden>
+              <div class="incident-updates-head">
+                <span class="kicker">Follow-up</span>
+                <h3 class="incident-updates-title">后续动态</h3>
+                <span class="field-hint">在事件时间线追加一条进展或恢复说明，时间按北京时间精确到分钟记录。</span>
+              </div>
+              <div class="incident-form-row">
+                <div class="field">
+                  <label for="incidentUpdateAtInput">动态时间</label>
+                  <input class="action-input" id="incidentUpdateAtInput" type="datetime-local" />
+                </div>
+                <div class="field">
+                  <label for="incidentUpdateTitleInput">动态标题（可选）</label>
+                  <input class="action-input" id="incidentUpdateTitleInput" type="text" maxlength="80" autocomplete="off" placeholder="例如：正在排查" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="incidentUpdateTextInput">动态内容</label>
+                <textarea class="action-input" id="incidentUpdateTextInput" maxlength="280" rows="2" placeholder="补充当前进展、处理结果或恢复情况…"></textarea>
+              </div>
+              <div class="action-buttons">
+                <button class="ghost-btn" id="incidentAddUpdateBtn" type="button">添加动态</button>
+              </div>
+            </div>
+            <div class="command-feedback" id="incidentFeedback" role="status" aria-live="polite" hidden></div>
+            <div class="action-buttons">
+              <button class="primary-btn" id="incidentSubmitBtn" type="submit">创建事件</button>
+              <button class="ghost-btn" id="incidentCancelBtn" type="button" hidden>取消编辑</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel incident-list-panel" aria-labelledby="incidentListTitle">
+          <div class="incident-list-head">
+            <div class="section-heading">
+              <span class="kicker">History</span>
+              <span class="detail-title" id="incidentListTitle">事件列表</span>
+            </div>
+            <span class="detail-meta" id="incidentsMeta">等待同步</span>
+          </div>
+          <div class="commands-empty" id="incidentsEmpty">还没有事件记录</div>
+          <div class="managed-incidents" id="incidentsList"></div>
+        </section>
+      </div>
+
+      <footer>
+        <span>自动事件来自睡眠、心率和手环链路 · 手动事件立即生效</span>
+        <span>公开页面实时推送</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="auth-overlay" id="auth" hidden>
+    <form class="auth-panel" id="authForm">
+      <div class="auth-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-7.5-11A4.4 4.4 0 0 1 9 5.6c1.5 0 2.6.8 3 1.7.4-.9 1.5-1.7 3-1.7a4.4 4.4 0 0 1 4.5 4.4C19.5 16.3 12 21 12 21z"/></svg>
+      </div>
+      <h1>连接 Kairo Relay</h1>
+      <p>输入中继访问令牌，实时查看手环心率、血氧与电量。</p>
+      <label for="tokenInput">访问令牌</label>
+      <input id="tokenInput" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="RELAY_TOKEN" />
+      <div class="auth-actions">
+        <button class="primary-btn" id="authSubmit" type="submit">开始查看</button>
+        <button class="ghost-btn" id="authCancel" type="button" hidden>取消</button>
+      </div>
+      <div class="auth-error" id="authError" role="alert"></div>
+    </form>
+  </div>
+
+  <script>
+
+    (() => {
+      "use strict";
+
+      const TOKEN_KEY = "kairo_relay_token";
+      const HISTORY_WINDOW_MS = 120_000;
+
+      const $ = (id) => document.getElementById(id);
+      const el = {
+        bpm: $("bpm"),
+        bpmRow: $("bpmRow"),
+        bpmEmpty: $("bpmEmpty"),
+        hrRing: $("hrRing"),
+        statusLine: $("statusLine"),
+        statusText: $("statusText"),
+        deviceName: $("deviceName"),
+        spo2: $("spo2"),
+        spo2Sub: $("spo2Sub"),
+        stress: $("stress"),
+        stressSub: $("stressSub"),
+        battery: $("battery"),
+        batterySub: $("batterySub"),
+        updated: $("updated"),
+        updatedSub: $("updatedSub"),
+        chart: $("chart"),
+        chartEmpty: $("chartEmpty"),
+        sessionShort: $("sessionShort"),
+        syncTime: $("syncTime"),
+        todayMeta: $("todayMeta"),
+        todayList: $("todayList"),
+        metricsMeta: $("metricsMeta"),
+        metricList: $("metricList"),
+        stateList: $("stateList"),
+        timingMeta: $("timingMeta"),
+        timingList: $("timingList"),
+        todayDate: $("todayDate"),
+        settingsBtn: $("settingsBtn"),
+        auth: $("auth"),
+        authForm: $("authForm"),
+        authSubmit: $("authSubmit"),
+        authCancel: $("authCancel"),
+        authError: $("authError"),
+        tokenInput: $("tokenInput"),
+        controlsBtn: $("controlsBtn"),
+        controlsBtnLabel: $("controlsBtnLabel"),
+        incidentsBtn: $("incidentsBtn"),
+        incidentsBtnLabel: $("incidentsBtnLabel"),
+        livePage: $("livePage"),
+        actionsPage: $("actionsPage"),
+        incidentsPage: $("incidentsPage"),
+        incidentsRefreshBtn: $("incidentsRefreshBtn"),
+        incidentForm: $("incidentForm"),
+        incidentFormTitle: $("incidentFormTitle"),
+        incidentComponent: $("incidentComponent"),
+        incidentKind: $("incidentKind"),
+        incidentTitleInput: $("incidentTitleInput"),
+        incidentSummaryInput: $("incidentSummaryInput"),
+        incidentStartInput: $("incidentStartInput"),
+        incidentEndInput: $("incidentEndInput"),
+        incidentSubmitBtn: $("incidentSubmitBtn"),
+        incidentCancelBtn: $("incidentCancelBtn"),
+        incidentUpdatesSection: $("incidentUpdatesSection"),
+        incidentUpdateAtInput: $("incidentUpdateAtInput"),
+        incidentUpdateTitleInput: $("incidentUpdateTitleInput"),
+        incidentUpdateTextInput: $("incidentUpdateTextInput"),
+        incidentAddUpdateBtn: $("incidentAddUpdateBtn"),
+        incidentFeedback: $("incidentFeedback"),
+        incidentsMeta: $("incidentsMeta"),
+        incidentsEmpty: $("incidentsEmpty"),
+        incidentsList: $("incidentsList"),
+        actionDeviceStatus: $("actionDeviceStatus"),
+        actionDeviceText: $("actionDeviceText"),
+        vibratePreset: $("vibratePreset"),
+        vibrateSendBtn: $("vibrateSendBtn"),
+        vibrateCancelBtn: $("vibrateCancelBtn"),
+        notifyForm: $("notifyForm"),
+        notifyTitleInput: $("notifyTitleInput"),
+        notifyBodyInput: $("notifyBodyInput"),
+        notifyVibrate: $("notifyVibrate"),
+        notifySendBtn: $("notifySendBtn"),
+        commandsMeta: $("commandsMeta"),
+        commandFeedback: $("commandFeedback"),
+        commandsEmpty: $("commandsEmpty"),
+        commandList: $("commandList"),
+        privacyToggle: $("privacyToggle"),
+        privacyTitle: $("privacyTitle"),
+        privacyHint: $("privacyHint"),
+      };
+
+      const LIVE_TITLE = "Kairo Live · 实时心跳";
+      const ACTIONS_TITLE = "Kairo Live · 设备操作";
+      const INCIDENTS_TITLE = "Kairo Live · 事件管理";
+      const COMMAND_TTL_SECONDS = 300;
+      const COMMAND_GLYPHS = {
+        vibrate: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M2 11v2M20 9v6M22 11v2"/></svg>',
+        notify: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>',
+      };
+      const VIBRATE_PRESET_LABELS = {
+        alert: "提醒（alert）",
+        click: "轻点（click）",
+        double_click: "双击（double_click）",
+        heavy: "重振（heavy）",
+        tick: "轻震（tick）",
+      };
+      const COMMAND_STATUS_LABELS = {
+        queued: "排队中",
+        sent: "已下发",
+        succeeded: "成功",
+        failed: "失败",
+        expired: "已过期",
+        canceled: "已取消",
+      };
+      const INCIDENT_COMPONENT_LABELS = {
+        core_vitality: "核心服务",
+        consciousness: "清醒状态",
+        cardiac_pump: "心率监测",
+        sleep_recovery: "睡眠质量",
+        kairo_telemetry: "手表上下行链路",
+      };
+      const INCIDENT_KIND_LABELS = {
+        maintenance: "计划维护",
+        sleep_enter: "进入睡眠",
+        wake: "睡醒",
+        high_load: "高负载",
+        degraded: "服务降级",
+        outage: "服务中断",
+        disconnected: "链路失联",
+        reconnected: "失联恢复",
+        unresponsive: "长期无响应",
+        info: "信息公告",
+      };
+      const INCIDENT_KIND_TONES = {
+        maintenance: "blue",
+        sleep_enter: "blue",
+        wake: "green",
+        high_load: "amber",
+        degraded: "amber",
+        outage: "red",
+        disconnected: "gray",
+        reconnected: "green",
+        unresponsive: "red",
+        info: "blue",
+      };
+
+      let token = "";
+      let ws = null;
+      let wsOpen = false;
+      let reconnectTimer = null;
+      let reconnectDelay = 1000;
+      let snapshot = null;
+      let lastHrSampleAt = 0;
+      let lastHrKey = "";
+      let lastSnapshotAt = 0;
+      let samples = [];
+      let canvasWidth = 0;
+      let canvasHeight = 0;
+      let dpr = 1;
+      let unsupportedAuthCancel = false;
+      let clockOffsetMs = null;
+      let lastPingRttMs = null;
+      let clockSamples = [];
+      const CLOCK_SAMPLE_TTL_MS = 120000;
+      let pingSeq = 0;
+      let pendingPings = new Map();
+      let pingTimer = null;
+      let lastTimingMeta = null;
+      let activePage = "live";
+      let commands = [];
+      let commandsLoaded = false;
+      let commandsLoading = false;
+      let lastCommandsSyncAt = 0;
+      let pendingActionRequests = 0;
+      let privacySaving = false;
+      let commandFeedbackTimer = null;
+      let managedIncidents = [];
+      let incidentsLoading = false;
+      let incidentsLoaded = false;
+      let editingIncidentId = "";
+      let editingIncidentResolvedAt = null;
+      let incidentFeedbackTimer = null;
+      let incidentSubmitting = false;
+      const HEALTH_HISTORY_MS = 48 * 60 * 60 * 1000;
+      const STAGES = [["awake", "清醒"], ["rem", "REM"], ["light", "浅睡"], ["deep", "深睡"]];
+      const STAGE_NAMES = Object.fromEntries(STAGES);
+      const healthHistory = new Map();
+      let healthLoadGeneration = 0;
+      let healthSnapshotKey = "";
+
+      function loadStoredToken() {
+        try {
+          return localStorage.getItem(TOKEN_KEY) || "";
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function storeToken(value) {
+        try {
+          if (value) localStorage.setItem(TOKEN_KEY, value);
+          else localStorage.removeItem(TOKEN_KEY);
+        } catch (_) {}
+      }
+
+      function formatClock(ts) {
+        if (!ts) return "—";
+        const d = new Date(ts);
+        if (Number.isNaN(d.getTime())) return "—";
+        return d.toLocaleTimeString("zh-CN", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+
+      function elapsedText(ms) {
+        const seconds = Math.floor(Math.max(0, ms) / 1000);
+        if (seconds < 60) return `${seconds} 秒`;
+        const minutes = Math.floor(seconds / 60);
+        if (minutes < 60) return `${minutes} 分钟`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `${hours} 小时`;
+        return `${Math.floor(hours / 24)} 天`;
+      }
+
+      function relativeTime(ts, now) {
+        const t = timestampMs(ts);
+        if (!t) return "—";
+        const current = now || Date.now();
+        const diff = Math.max(0, current - t);
+        const seconds = Math.floor(diff / 1000);
+        if (seconds < 5) return "刚刚";
+        if (seconds < 60) return `${seconds} 秒前`;
+        const minutes = Math.floor(seconds / 60);
+        if (minutes < 60) return `${minutes} 分钟前`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `${hours} 小时前`;
+        const date = new Date(t);
+        const today = new Date(current);
+        const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+        const startDate = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+        const days = Math.max(1, Math.round((startToday - startDate) / 86400000));
+        if (days === 1) {
+          return "昨天 " + date.toLocaleTimeString("zh-CN", { hour12: false, hour: "2-digit", minute: "2-digit" });
+        }
+        if (days < 7) return `${days} 天前`;
+        if (date.getFullYear() === today.getFullYear()) {
+          return `${date.getMonth() + 1}月${date.getDate()}日`;
+        }
+        return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+      }
+
+      function absoluteTime(ts) {
+        const t = timestampMs(ts);
+        if (!t) return "—";
+        const date = new Date(t);
+        if (Number.isNaN(date.getTime())) return "—";
+        return date.toLocaleString("zh-CN", {
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit",
+        });
+      }
+
+      function todayLabel() {
+        return new Date().toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "short" });
+      }
+
+      function dateLabel(value) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+        if (!match) return String(value || "");
+        const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+        const now = new Date();
+        if (date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate()) {
+          return "今天";
+        }
+        if (date.getFullYear() === now.getFullYear()) {
+          return `${Number(match[2])}月${Number(match[3])}日`;
+        }
+        return `${match[1]}年${Number(match[2])}月${Number(match[3])}日`;
+      }
+
+      function timestampMs(value) {
+        const n = Number(value);
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      }
+
+      function fieldTimestamp(field, fallback) {
+        return (field && (timestampMs(field.source_ts) || timestampMs(field.observed_at))) || timestampMs(fallback);
+      }
+
+      function fieldNumber(group, name) {
+        const field = snapshot && snapshot[group] && snapshot[group][name];
+        if (!field || typeof field !== "object") return null;
+        const value = Number(field.value);
+        if (!Number.isFinite(value)) return null;
+        return { value, field };
+      }
+
+      function renderValue(node, text, placeholder) {
+        node.textContent = text;
+        node.classList.toggle("placeholder", !!placeholder);
+      }
+
+      function numberText(value, digits, suffix) {
+        if (typeof value !== "number" || !Number.isFinite(value)) return null;
+        return value.toLocaleString("zh-CN", {
+          maximumFractionDigits: digits,
+          minimumFractionDigits: 0,
+        }) + (suffix || "");
+      }
+
+      function durationText(minutes) {
+        if (typeof minutes !== "number" || !Number.isFinite(minutes)) return null;
+        const total = Math.max(0, Math.round(minutes));
+        if (total < 60) return total + " 分钟";
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        return m ? `${h} 小时 ${m} 分钟` : `${h} 小时`;
+      }
+
+      function distanceText(meters) {
+        if (typeof meters !== "number" || !Number.isFinite(meters)) return null;
+        if (meters >= 1000) return (meters / 1000).toFixed(2) + " km";
+        return Math.round(meters) + " m";
+      }
+
+      function fieldTextValue(group, name) {
+        const field = snapshot && snapshot[group] && snapshot[group][name];
+        if (!field || field.value === undefined || field.value === null || field.value === "") return null;
+        return String(field.value);
+      }
+
+      function boolText(field) {
+        if (!field) return null;
+        return field.value ? "是" : "否";
+      }
+
+      function reportTime(field, fallback) {
+        return relativeTime(fieldTimestamp(field, fallback || lastSnapshotAt));
+      }
+
+      function reportTitle(field, fallback) {
+        return absoluteTime(fieldTimestamp(field, fallback || lastSnapshotAt));
+      }
+
+      function setDetailRows(list, rows) {
+        list.replaceChildren();
+        for (const row of rows) {
+          const wrap = document.createElement("div");
+          wrap.className = "detail-row";
+          const dt = document.createElement("dt");
+          dt.textContent = row.label;
+          const dd = document.createElement("dd");
+          if (row.value === null || row.value === undefined) {
+            dd.className = "placeholder";
+            dd.textContent = "--";
+          } else {
+            dd.textContent = String(row.value);
+            if (row.sub) {
+              const small = document.createElement("small");
+              small.textContent = row.sub;
+              if (row.subTitle) small.title = row.subTitle;
+              dd.appendChild(small);
+            }
+          }
+          wrap.append(dt, dd);
+          list.appendChild(wrap);
+        }
+      }
+
+      function healthValue(group, name) {
+        return snapshot?.[group]?.[name]?.value ?? null;
+      }
+
+      function healthTime(field) {
+        return fieldTimestamp(field, 0);
+      }
+
+      function healthStats(id, rows) {
+        const list = $(id);
+        list.replaceChildren();
+        for (const [label, value] of rows) {
+          const item = document.createElement("div");
+          item.className = "health-stat";
+          const dt = document.createElement("dt");
+          dt.textContent = label;
+          const dd = document.createElement("dd");
+          dd.textContent = value ?? "—";
+          item.append(dt, dd);
+          list.appendChild(item);
+        }
+      }
+
+      function minuteClock(ts) {
+        return new Date(ts).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+      }
+
+      function healthRange(start, end) {
+        if (!timestampMs(start) || !timestampMs(end)) return "—";
+        const date = new Date(start).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
+        const endDate = new Date(end).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
+        return `${date} ${minuteClock(start)} – ${date === endDate ? "" : endDate + " "}${minuteClock(end)}`;
+      }
+
+      function healthAxis(parent, start, end) {
+        const axis = document.createElement("div");
+        axis.className = "health-axis";
+        for (let i = 0; i < 5; i++) {
+          const label = document.createElement("span");
+          label.textContent = minuteClock(start + (end - start) * i / 4);
+          axis.appendChild(label);
+        }
+        parent.appendChild(axis);
+      }
+
+      function drawSleepTimeline(id, intervals) {
+        const plot = $(id);
+        plot.replaceChildren();
+        const sorted = intervals.filter((interval) => Object.hasOwn(STAGE_NAMES, interval.stage) && timestampMs(interval.startUnixMs) && interval.endUnixMs > interval.startUnixMs)
+          .sort((a, b) => a.startUnixMs - b.startUnixMs);
+        if (!sorted.length) return;
+        const start = sorted[0].startUnixMs;
+        const end = sorted.reduce((max, interval) => Math.max(max, interval.endUnixMs), start);
+        const span = end - start;
+        const merged = [];
+        for (const interval of sorted) {
+          const previous = merged[merged.length - 1];
+          if (previous && previous.stage === interval.stage && previous.endUnixMs === interval.startUnixMs) previous.endUnixMs = interval.endUnixMs;
+          else merged.push({ ...interval });
+        }
+        for (const [stage, label] of STAGES) {
+          const row = document.createElement("div");
+          row.className = "health-track-row";
+          const caption = document.createElement("span");
+          caption.className = "health-track-label";
+          caption.textContent = label;
+          const track = document.createElement("div");
+          track.className = "health-track";
+          for (const interval of merged) {
+            if (interval.stage !== stage) continue;
+            const segment = document.createElement("span");
+            segment.className = "health-segment";
+            segment.dataset.stage = stage;
+            segment.style.left = `${(interval.startUnixMs - start) / span * 100}%`;
+            segment.style.width = `${(interval.endUnixMs - interval.startUnixMs) / span * 100}%`;
+            segment.title = `${label} ${formatClock(interval.startUnixMs)} – ${formatClock(interval.endUnixMs)}`;
+            track.appendChild(segment);
+          }
+          row.append(caption, track);
+          plot.appendChild(row);
+        }
+        healthAxis(plot, start, end);
+      }
+
+      function mergeHealthHistory(records, fallbackTs) {
+        let changed = false;
+        for (const record of records) {
+          if (!record?.data || (record.kind !== "sleep_stage" && record.kind !== "hrv_cycle")) continue;
+          const key = `${record.captureId}/${record.frameSeq}/${record.recordIndex}/${record.kind}`;
+          if (healthHistory.has(key)) continue;
+          const time = timestampMs(record.sourceTs) || timestampMs(record.data.observedTs) || timestampMs(fallbackTs);
+          if (!time) continue;
+          healthHistory.set(key, { ...record, time });
+          changed = true;
+        }
+        return changed;
+      }
+
+      function liveSleepHistory(sessionId, records) {
+        const ordered = records.filter((record) => record.data.sessionId === sessionId)
+          .sort((a, b) => a.data.sequence - b.data.sequence || a.time - b.time || a.frameSeq - b.frameSeq || a.recordIndex - b.recordIndex);
+        const slots = new Map();
+        const corrections = [];
+        for (const { data } of ordered) {
+          if (data.active !== true || !timestampMs(data.slotStartTs) || !Object.hasOwn(STAGE_NAMES, data.stage)) continue;
+          const previous = slots.get(data.slotStartTs);
+          if (previous && previous.stage !== data.stage) corrections.push({ previous, current: data });
+          slots.set(data.slotStartTs, data);
+        }
+        return { slots: [...slots.values()].sort((a, b) => a.slotStartTs - b.slotStartTs), corrections };
+      }
+
+      function renderLiveSleep() {
+        const state = healthValue("state", "sleep_state");
+        const latest = healthValue("state", "sleep_stage");
+        const records = [...healthHistory.values()].filter((record) => record.kind === "sleep_stage");
+        const sessionId = latest?.sessionId || records.reduce((last, record) => !last || record.time > last.time ? record : last, null)?.data.sessionId;
+        const { slots, corrections } = liveSleepHistory(sessionId, records);
+        const stateText = state === "asleep" ? "已入睡" : state === "awake" ? "已清醒" : "睡眠状态未知";
+        $("sleepLiveState").textContent = latest?.active === true ? `${stateText} · ${STAGE_NAMES[latest.stage] || "阶段未知"}` : latest?.active === false ? `${stateText} · 分期已结束` : stateText;
+        const intervals = slots.map((slot) => ({ startUnixMs: slot.slotStartTs, endUnixMs: slot.slotStartTs + 30000, stage: slot.stage }));
+        const counts = Object.fromEntries(STAGES.map(([stage]) => [stage, 0]));
+        for (const slot of slots) counts[slot.stage]++;
+        $("sleepLiveMeta").textContent = slots.length ? `${healthRange(intervals[0].startUnixMs, intervals[intervals.length - 1].endUnixMs)} · ${slots.length} 个暂定时间槽 · ${corrections.length} 次修正` : "等待 30 秒分期记录";
+        drawSleepTimeline("sleepLivePlot", intervals);
+        healthStats("sleepLiveStats", STAGES.map(([stage, label]) => [label, slots.length ? numberText(counts[stage] / 2, 1, " 分钟") : null]));
+        $("sleepCorrections").hidden = !corrections.length;
+        $("sleepCorrectionCount").textContent = `阶段修正 · ${corrections.length} 次`;
+        const list = $("sleepCorrectionList");
+        list.replaceChildren();
+        for (const { previous, current } of corrections.slice().reverse()) {
+          const item = document.createElement("li");
+          const change = document.createElement("strong");
+          change.textContent = `${formatClock(current.slotStartTs)}　${STAGE_NAMES[previous.stage]} → ${STAGE_NAMES[current.stage]}`;
+          const observed = document.createElement("span");
+          observed.textContent = `修正观察 ${formatClock(current.observedTs)}`;
+          item.append(change, observed);
+          list.appendChild(item);
+        }
+      }
+
+      function renderSleepReportCard(prefix, summary, report, legacy, emptyDate, emptyMeta, note) {
+        // Legacy data without the canonical projection tolerates small report
+        // boundary jitter; the server projection pairs exact session inputs.
+        const matchingReport = report && (!summary || Math.abs(summary.startUnixMs - report.sleepStartTs) <= 60000 && Math.abs(summary.endUnixMs - report.sleepEndTs) <= 60000) ? report : null;
+        if (legacy && report && summary && !matchingReport) summary = null;
+        const start = summary?.startUnixMs ?? report?.sleepStartTs;
+        const end = summary?.endUnixMs ?? report?.sleepEndTs;
+        const stats = summary?.stats;
+        const duration = stats?.sleepDurationMs != null ? stats.sleepDurationMs / 60000 : matchingReport?.sleepDurationSec != null ? matchingReport.sleepDurationSec / 60 : null;
+        $(prefix + "Date").textContent = start && end ? healthRange(start, end) : emptyDate;
+        healthStats(prefix + "Stats", [
+          ["睡眠时长", durationText(duration)],
+          ["睡眠效率", numberText(matchingReport?.efficiencyPct, 0, "%")],
+          ["在床时长", durationText(matchingReport?.inBedMinutes)],
+          ["入睡潜伏期", durationText(matchingReport?.sleepLatencyMinutes)],
+        ]);
+        const intervals = Array.isArray(summary?.intervals) ? summary.intervals : [];
+        const metaParts = [];
+        if (summary) metaParts.push(`${intervals.length} 段最终分期 · Revision ${summary.revision}`);
+        else if (report) metaParts.push("等待完整分期快照");
+        if (note && (summary || report)) metaParts.push(note);
+        $(prefix + "Meta").textContent = metaParts.length ? metaParts.join(" · ") : emptyMeta;
+        drawSleepTimeline(prefix + "Plot", intervals);
+        const stageMinutes = (index, reportMinutes) => stats?.stageDurationsMs?.[index] != null ? stats.stageDurationsMs[index] / 60000 : reportMinutes;
+        healthStats(prefix + "Stages", [
+          ["清醒", durationText(stageMinutes(0, null))],
+          ["REM", durationText(stageMinutes(3, matchingReport?.remMinutes))],
+          ["浅睡", durationText(stageMinutes(1, matchingReport?.lightMinutes))],
+          ["深睡", durationText(stageMinutes(2, matchingReport?.deepMinutes))],
+        ]);
+      }
+
+      function renderFinalSleep() {
+        const canonical = healthValue("metrics", "sleep_session");
+        const summary = canonical ? canonical.summary || null : healthValue("metrics", "sleep_summary");
+        const report = canonical ? canonical.report || null : healthValue("metrics", "sleep_report");
+        renderSleepReportCard("sleepFinal", summary, report, !canonical, "等待最终报告", "", "");
+        const nap = canonical && canonical.latestNap ? canonical.latestNap : null;
+        renderSleepReportCard(
+          "sleepNap",
+          nap ? nap.summary || null : null,
+          nap ? nap.report || null : null,
+          false,
+          "暂无小睡",
+          "小睡会话单独展示，不计入每日睡眠评分",
+          "小睡不计分",
+        );
+      }
+
+      function renderSleepScore() {
+        const value = healthValue("metrics", "sleep_score");
+        const scoreValue = $("sleepScoreValue");
+        const breakdown = $("sleepScoreBreakdown");
+        const state = $("sleepScoreState");
+        const meta = $("sleepScoreMeta");
+        const metaExtra = $("sleepScoreMetaExtra");
+        const limits = $("sleepScoreLimits");
+        if (!value || typeof value !== "object") {
+          state.textContent = "等待最终睡眠";
+          scoreValue.textContent = "—";
+          meta.textContent = "等待最终分期快照";
+          metaExtra.textContent = "";
+          limits.textContent = "";
+          breakdown.replaceChildren();
+          return;
+        }
+        const statusLabels = { ok: "已计算", partial: "部分数据计算", insufficient: "数据不足", nap: "小睡不计分" };
+        state.textContent = statusLabels[value.status] || value.status || "已计算";
+        scoreValue.replaceChildren();
+        const numericScore = typeof value.score === "number" && Number.isFinite(value.score) ? numberText(value.score, 1, "") : "—";
+        scoreValue.append(document.createTextNode(numericScore));
+        if (numericScore !== "—") {
+          const unit = document.createElement("small");
+          unit.textContent = "/ 100";
+          scoreValue.appendChild(unit);
+        }
+        meta.textContent = `${value.algorithm || "kairo_sleep_v1"} · ${healthRange(value.startTs, value.endTs)}`;
+        const metaParts = [];
+        if (typeof value.effectiveWeightPct === "number") metaParts.push(`有效权重 ${numberText(value.effectiveWeightPct, 0, "%")}`);
+        if (value.confidence) metaParts.push(value.confidence === "full" ? "完整参考" : "基础参考");
+        if (typeof value.historyNights === "number") metaParts.push(`历史 ${value.historyNights} 晚`);
+        metaExtra.textContent = metaParts.join(" · ");
+        breakdown.replaceChildren();
+        for (const item of Array.isArray(value.breakdown) ? value.breakdown : []) {
+          const row = document.createElement("div");
+          row.className = "sleep-score-item";
+          const label = document.createElement("div");
+          label.className = "sleep-score-label";
+          label.textContent = item.label || item.key || "分项";
+          if (item.detail) {
+            const detail = document.createElement("small");
+            detail.textContent = item.detail;
+            label.appendChild(detail);
+          }
+          const bar = document.createElement("div");
+          bar.className = "sleep-score-bar";
+          const fill = document.createElement("span");
+          const itemScore = typeof item.score === "number" && Number.isFinite(item.score) ? Math.max(0, Math.min(100, item.score)) : 0;
+          fill.style.width = `${itemScore}%`;
+          bar.appendChild(fill);
+          const figure = document.createElement("div");
+          figure.className = "sleep-score-value";
+          figure.textContent = typeof item.score === "number" ? numberText(item.score, 1, "") : "—";
+          if (typeof item.weight === "number") {
+            const weight = document.createElement("small");
+            weight.textContent = `分 · ${numberText(item.weight, 0, "%")}`;
+            figure.appendChild(weight);
+          }
+          row.append(label, bar, figure);
+          breakdown.appendChild(row);
+        }
+        const limitations = Array.isArray(value.limitations) ? value.limitations.filter(Boolean) : [];
+        limits.textContent = limitations.join("；");
+        limits.hidden = !limitations.length;
+      }
+
+      function renderHrv() {
+        const status = healthValue("metrics", "hrv_status");
+        const last = healthValue("metrics", "hrv_ms");
+        const night = healthValue("metrics", "hrv_night");
+        const baseline = healthValue("metrics", "hrv_baseline");
+        const ms = (value) => numberText(value, 1, " ms");
+        $("hrvState").textContent = status === "no_data" ? "最近周期无数据" : status === "valid" ? "最近周期有效" : "等待测量";
+        healthStats("hrvStats", [
+          ["最近有效 RMSSD", ms(last)], ["夜间平均", ms(night?.averageMs)],
+          ["夜间中位数", ms(night?.medianMs)], ["基线", baseline?.lowerMs != null && baseline?.upperMs != null ? `${baseline.lowerMs}–${baseline.upperMs} ms` : null],
+        ]);
+        healthStats("hrvNightStats", [["最小值", ms(night?.minMs)], ["P10", ms(night?.p10Ms)], ["P90", ms(night?.p90Ms)], ["最大值", ms(night?.maxMs)]]);
+        $("hrvNightMeta").textContent = night ? `夜间报告 ${absoluteTime(night.sourceTs || healthTime(snapshot?.metrics?.hrv_night))}` : "等待夜间 HRV 汇总";
+        const trend = $("hrvTrend");
+        trend.replaceChildren();
+        const records = [...healthHistory.values()].filter((record) => record.kind === "hrv_cycle").sort((a, b) => a.time - b.time);
+        const lastTime = records[records.length - 1]?.time;
+        const points = records.filter((record) => record.time >= lastTime - 86400000);
+        if (!points.length) { $("hrvMeta").textContent = "等待周期历史"; return; }
+        const valid = (record) => record.data.status === 10 && typeof record.data.rmssdMs === "number" && record.data.rmssdMs >= 3 && record.data.rmssdMs <= 300;
+        const validCount = points.filter(valid).length;
+        const start = points[0].time;
+        const end = Math.max(start + 60000, lastTime);
+        const max = Math.ceil(Math.max(20, baseline?.upperMs || 0, ...points.filter(valid).map((record) => record.data.rmssdMs)) / 20) * 20;
+        $("hrvMeta").textContent = `${healthRange(start, lastTime)} · ${validCount} 个有效周期 · ${points.length - validCount} 个无数据周期`;
+        const plot = document.createElement("div");
+        plot.className = "hrv-plot";
+        for (const value of [0, max / 2, max]) {
+          const axisLabel = document.createElement("span");
+          axisLabel.className = "hrv-scale";
+          axisLabel.style.bottom = `${value / max * 100}%`;
+          axisLabel.textContent = `${value} ms`;
+          plot.appendChild(axisLabel);
+        }
+        if (baseline?.lowerMs >= 0 && baseline.upperMs > baseline.lowerMs) {
+          const band = document.createElement("div");
+          band.className = "hrv-band";
+          band.style.bottom = `${baseline.lowerMs / max * 100}%`;
+          band.style.height = `${(baseline.upperMs - baseline.lowerMs) / max * 100}%`;
+          band.title = "HRV 基线范围";
+          plot.appendChild(band);
+        }
+        for (const point of points) {
+          const bar = document.createElement("span");
+          bar.className = "hrv-bar";
+          bar.dataset.valid = String(valid(point));
+          bar.style.left = `${(point.time - start) / (end - start) * 100}%`;
+          bar.style.height = valid(point) ? `${point.data.rmssdMs / max * 100}%` : "3px";
+          bar.title = `${formatClock(point.time)} · ${valid(point) ? ms(point.data.rmssdMs) : "无数据"}`;
+          plot.appendChild(bar);
+        }
+        trend.appendChild(plot);
+        healthAxis(trend, start, end);
+      }
+
+      function renderHealth() {
+        renderLiveSleep();
+        renderSleepScore();
+        renderFinalSleep();
+        renderHrv();
+      }
+
+      function resetHealth() {
+        healthLoadGeneration++;
+        healthSnapshotKey = "";
+        healthHistory.clear();
+        $("healthSync").textContent = "等待历史同步";
+        $("healthRefresh").disabled = false;
+        renderHealth();
+      }
+
+      async function loadHealthHistory() {
+        if (!token) return;
+        const generation = ++healthLoadGeneration;
+        const activeToken = token;
+        $("healthSync").textContent = "正在同步历史…";
+        $("healthRefresh").disabled = true;
+        const current = () => generation === healthLoadGeneration && token === activeToken;
+        const jobs = [["sleep_stage", healthTime(snapshot?.state?.sleep_stage)], ["hrv_cycle", Math.max(healthTime(snapshot?.metrics?.hrv_ms), healthTime(snapshot?.metrics?.hrv_status))]];
+        try {
+          const results = await Promise.allSettled(jobs.map(async ([kind, anchor]) => {
+            const from = Math.max(0, (anchor || timestampMs(snapshot?.server_time) || Date.now()) - HEALTH_HISTORY_MS);
+            const params = new URLSearchParams({ kind: "event", name: `health.${kind}`, from: String(from), limit: "1000" });
+            do {
+              const page = await apiJSON(`/api/private/history?${params}`);
+              if (!current()) return;
+              for (const item of page.items || []) mergeHealthHistory([item.value], item.source_ts);
+              if (!page.next_cursor) break;
+              params.set("cursor", page.next_cursor);
+            } while (current());
+          }));
+          if (!current()) return;
+          const failures = results.filter((result) => result.status === "rejected");
+          if (failures.length) throw (failures.find((result) => result.reason?.unauthorized) || failures[0]).reason;
+          for (const [kind, anchor] of jobs) {
+            if (!anchor) continue;
+            for (const [key, record] of healthHistory) if (record.kind === kind && record.time < anchor - HEALTH_HISTORY_MS) healthHistory.delete(key);
+          }
+          $("healthSync").textContent = "历史已同步";
+        } catch (error) {
+          if (!current()) return;
+          if (error?.unauthorized) { handleUnauthorized(); return; }
+          $("healthSync").textContent = "历史同步失败，可刷新重试";
+        } finally {
+          if (current()) { $("healthRefresh").disabled = false; renderHealth(); }
+        }
+      }
+
+      function formatStageMs(value) {
+        if (typeof value !== "number" || !Number.isFinite(value)) return null;
+        const abs = Math.abs(value);
+        if (abs >= 1000) return (value / 1000).toFixed(2) + " s";
+        if (abs >= 10) return Math.round(value) + " ms";
+        return value.toFixed(1) + " ms";
+      }
+
+      function signedMs(value) {
+        if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+        const abs = Math.abs(value);
+        const text = abs >= 10 ? Math.round(abs) + " ms" : abs.toFixed(1) + " ms";
+        return (value >= 0 ? "+" : "-") + text;
+      }
+
+      function stageDelta(later, earlier) {
+        const a = timestampMs(later);
+        const b = timestampMs(earlier);
+        if (!a || !b) return null;
+        return Math.max(0, a - b);
+      }
+
+      function eventReceivedTime(event) {
+        const nowPerf = performance.now();
+        const nowWall = Date.now();
+        const raw = Number(event && event.timeStamp);
+        const mono = Number.isFinite(raw) && raw > 0 && raw <= nowPerf + 1000 ? Math.min(raw, nowPerf) : nowPerf;
+        return { mono, wall: nowWall - (nowPerf - mono) };
+      }
+
+      function recordClockSample(offset, rtt, at) {
+        if (!Number.isFinite(offset) || !Number.isFinite(rtt)) return;
+        clockSamples.push({ offset, rtt, at });
+        const cutoff = at - CLOCK_SAMPLE_TTL_MS;
+        while (clockSamples.length > 1 && clockSamples[0].at < cutoff) clockSamples.shift();
+        if (clockSamples.length > 16) clockSamples.splice(0, clockSamples.length - 16);
+        let best = clockSamples[0];
+        for (const sample of clockSamples) {
+          if (sample.rtt < best.rtt) best = sample;
+        }
+        clockOffsetMs = best.offset;
+        lastPingRttMs = best.rtt;
+        renderTimingPanel();
+      }
+
+      function renderTimingPanel() {
+        if (!el.timingList || !el.timingMeta) return;
+        if (!snapshot) {
+          el.timingMeta.textContent = "等待数据";
+          setDetailRows(el.timingList, []);
+          return;
+        }
+        const timing = snapshot.timing && typeof snapshot.timing === "object" ? snapshot.timing : {};
+        const meta = lastTimingMeta || {};
+        const receivedWall = timestampMs(meta.receivedWall);
+        const clockReady = clockOffsetMs !== null && clockOffsetMs !== undefined;
+        const localServerAtReceive = receivedWall && clockReady ? receivedWall + clockOffsetMs : 0;
+        const sourceTS = timestampMs(timing.source_ts);
+        const clientAt = timestampMs(timing.client_observed_at);
+        const serverAt = timestampMs(timing.received_at);
+        const storedAt = timestampMs(timing.stored_at);
+        const ackAt = timestampMs(timing.ack_at);
+        const broadcastAt = timestampMs(timing.broadcast_at);
+        const applyMS = typeof timing.apply_ms === "number" && Number.isFinite(timing.apply_ms) ? timing.apply_ms : null;
+
+        const rows = [
+          { label: "测量 → 手机上报", value: stageDelta(clientAt, sourceTS) },
+          { label: "手机上报 → 服务端接收", value: stageDelta(serverAt, clientAt) },
+          { label: "服务端入库耗时", value: applyMS },
+          { label: "入库 → ACK 发出", value: stageDelta(ackAt, storedAt) },
+          { label: "ACK → 广播发出", value: stageDelta(broadcastAt, ackAt) },
+          { label: "广播 → 本页接收", value: localServerAtReceive && broadcastAt ? Math.max(0, localServerAtReceive - broadcastAt) : null },
+          { label: "本页渲染耗时", value: typeof meta.renderMs === "number" ? Math.max(0, meta.renderMs) : null },
+          { label: "端到端（源 → 本页）", value: localServerAtReceive && sourceTS ? Math.max(0, localServerAtReceive - sourceTS) : null },
+        ];
+        setDetailRows(el.timingList, rows.map((row) => ({
+          label: row.label,
+          value: row.value === null || row.value === undefined ? null : formatStageMs(row.value),
+        })));
+
+        const transport = meta.transport || "等待更新";
+        const version = snapshot.version ? "v" + snapshot.version : "";
+        const parts = [transport, version].filter(Boolean);
+        if (clockReady) parts.push("时钟偏差 " + signedMs(clockOffsetMs));
+        else parts.push("时钟校准中");
+        if (lastPingRttMs !== null) parts.push("WS RTT " + formatStageMs(lastPingRttMs));
+        el.timingMeta.textContent = parts.join(" · ");
+      }
+
+      function renderDetails() {
+        const dailyField = snapshot && snapshot.metrics && snapshot.metrics.daily_summary;
+        const daily = dailyField && dailyField.value && typeof dailyField.value === "object" ? dailyField.value : {};
+        if (daily.local_date) {
+          el.todayMeta.textContent = dateLabel(daily.local_date) + " · " + reportTime(dailyField);
+          el.todayMeta.title = reportTitle(dailyField);
+        } else {
+          el.todayMeta.textContent = snapshot ? "等待今日汇总" : "等待连接";
+          el.todayMeta.title = "";
+        }
+        el.metricsMeta.textContent = snapshot ? reportTime(null) : "—";
+        el.metricsMeta.title = snapshot ? reportTitle(null) : "";
+
+        const dailySub = reportTime(dailyField);
+        const dailySubTitle = reportTitle(dailyField);
+        setDetailRows(el.todayList, [
+          { label: "步数", value: numberText(daily.steps, 0, " 步"), sub: dailySub, subTitle: dailySubTitle },
+          { label: "卡路里", value: numberText(daily.calories_kcal, 0, " kcal"), sub: dailySub, subTitle: dailySubTitle },
+          { label: "距离", value: distanceText(daily.distance_m), sub: dailySub, subTitle: dailySubTitle },
+          { label: "活动时长", value: durationText(daily.exercise_minutes), sub: dailySub, subTitle: dailySubTitle },
+          { label: "站立次数", value: numberText(daily.stand_count, 0, " 次"), sub: dailySub, subTitle: dailySubTitle },
+          { label: "今日最高心率", value: numberText(daily.hr_max_today, 0, " BPM"), sub: dailySub, subTitle: dailySubTitle },
+          { label: "今日最低心率", value: numberText(daily.hr_min_today, 0, " BPM"), sub: dailySub, subTitle: dailySubTitle },
+          { label: "今日静息心率", value: numberText(daily.hr_resting_today, 0, " BPM"), sub: dailySub, subTitle: dailySubTitle },
+        ]);
+
+        const m = (name) => (snapshot && snapshot.metrics && snapshot.metrics[name]) || null;
+        const s = (name) => (snapshot && snapshot.state && snapshot.state[name]) || null;
+        const val = (field) => (field && field.value !== undefined && field.value !== null ? field.value : null);
+        const sub = (field) => reportTime(field);
+        const stressStatus = val(m("stress_status"));
+        const stressNoData = stressStatus === "no_data";
+        const activityMap = { idle: "静止", walking: "步行", active: "运动" };
+        const sleepStateMap = { asleep: "入睡", awake: "清醒" };
+        const modeMap = { eco: "省电", balanced: "均衡", workout: "运动", gesture_high_res: "高灵敏度" };
+        const activity = val(s("activity"));
+        const sleepState = val(s("sleep_state"));
+        const mode = val(s("mode"));
+
+        setDetailRows(el.metricList, [
+          { label: "实时心率", value: numberText(val(m("hr_bpm")), 0, " BPM"), sub: sub(m("hr_bpm")) },
+          { label: "血氧 SpO₂", value: numberText(val(m("spo2_pct")), 0, " %"), sub: sub(m("spo2_pct")) },
+          { label: "压力分数", value: stressNoData ? "暂无数据" : numberText(val(m("stress_score")), 0, ""), sub: sub(m("stress_status") || m("stress_score")) },
+          { label: "活力分", value: numberText(val(m("vitality_score")), 0, ""), sub: sub(m("vitality_score")) },
+          { label: "最近有效 HRV", value: numberText(val(m("hrv_ms")), 0, " ms"), sub: sub(m("hrv_ms")) },
+          { label: "心率区间", value: numberText(val(m("hr_zone")), 0, " 区"), sub: sub(m("hr_zone")) },
+          { label: "板温", value: numberText(val(m("temp_board_c")), 1, " °C"), sub: sub(m("temp_board_c")) },
+          { label: "电池温度", value: numberText(val(m("temp_bat_c")), 1, " °C"), sub: sub(m("temp_bat_c")) },
+        ]);
+
+        const model = snapshot && snapshot.device && snapshot.device.model;
+        const firmware = snapshot && snapshot.device && snapshot.device.firmware;
+        const deviceName = snapshot && snapshot.device && snapshot.device.display_name;
+        const deviceValue = model && firmware ? model + " · " + firmware : (model || firmware || deviceName || null);
+        setDetailRows(el.stateList, [
+          { label: "佩戴状态", value: boolText(s("worn")), sub: sub(s("worn")) },
+          { label: "活动状态", value: activity ? (activityMap[activity] || String(activity)) : null, sub: sub(s("activity")) },
+          { label: "步频", value: numberText(val(s("cadence_spm")), 0, " 步/分钟"), sub: sub(s("cadence_spm")) },
+          { label: "睡眠状态", value: sleepState ? (sleepStateMap[sleepState] || String(sleepState)) : null, sub: sub(s("sleep_state")) },
+          { label: "工作模式", value: mode ? (modeMap[mode] || String(mode)) : null, sub: sub(s("mode")) },
+          { label: "充电状态", value: boolText(s("charging")), sub: sub(s("charging")) },
+          { label: "手环电量", value: numberText(val(s("battery_pct")), 0, " %"), sub: sub(s("battery_pct")) },
+          { label: "设备", value: deviceValue, sub: snapshot ? reportTime(null) : "" },
+        ]);
+      }
+
+      function renderMetrics() {
+        const hr = fieldNumber("metrics", "hr_bpm");
+        const spo2 = fieldNumber("metrics", "spo2_pct");
+        const stress = fieldNumber("metrics", "stress_score");
+        const stressStatusField = snapshot && snapshot.metrics && snapshot.metrics.stress_status;
+        const stressText = stressStatusField && stressStatusField.value;
+        const battery = fieldNumber("state", "battery_pct");
+
+        if (hr) {
+          el.bpmRow.hidden = false;
+          el.bpmEmpty.hidden = true;
+          renderValue(el.bpm, String(Math.round(hr.value)), false);
+        } else {
+          el.bpmRow.hidden = true;
+          el.bpmEmpty.hidden = false;
+        }
+
+        if (el.hrRing) {
+          const circumference = 2 * Math.PI * 108;
+          let progress = 0;
+          if (hr) {
+            progress = Math.max(0.06, Math.min(1, (hr.value - 40) / 140));
+          }
+          el.hrRing.style.strokeDashoffset = String(circumference * (1 - progress));
+        }
+
+        if (spo2) {
+          renderValue(el.spo2, String(Math.round(spo2.value)) + " %", false);
+          el.spo2Sub.textContent = reportTime(spo2.field);
+        } else {
+          renderValue(el.spo2, "--", true);
+          el.spo2Sub.textContent = "";
+        }
+
+        if (stressText === "no_data") {
+          renderValue(el.stress, "暂无数据", true);
+          el.stressSub.textContent = reportTime(stressStatusField || (stress && stress.field));
+        } else if (stress) {
+          renderValue(el.stress, String(Math.round(stress.value)), false);
+          el.stressSub.textContent = reportTime(stress.field);
+        } else if (stressText) {
+          renderValue(el.stress, stressText === "valid" ? "--" : String(stressText), stressText === "valid");
+          el.stressSub.textContent = reportTime(stressStatusField);
+        } else {
+          renderValue(el.stress, "--", true);
+          el.stressSub.textContent = "";
+        }
+
+        if (battery) {
+          renderValue(el.battery, String(Math.round(battery.value)) + "%", false);
+          el.batterySub.textContent = reportTime(battery.field);
+        } else {
+          renderValue(el.battery, "--", true);
+          el.batterySub.textContent = "";
+        }
+
+        if (lastHrSampleAt) {
+          const age = Math.max(0, Date.now() - lastHrSampleAt);
+          renderValue(el.updated, relativeTime(lastHrSampleAt), age > 20_000);
+          el.updated.title = absoluteTime(lastHrSampleAt);
+          el.updatedSub.textContent = "";
+        } else {
+          renderValue(el.updated, "--", true);
+          el.updated.title = "";
+          el.updatedSub.textContent = "";
+        }
+      }
+
+      function renderStatus() {
+        const now = Date.now();
+        const hr = fieldNumber("metrics", "hr_bpm");
+        let tone = "off";
+        let text = "等待连接";
+        let live = false;
+
+        if (!wsOpen) {
+          tone = "warn";
+          text = token ? "连接断开，正在重连…" : "未配置令牌";
+        } else if (!snapshot) {
+          tone = "warn";
+          text = "正在获取设备状态…";
+        } else if (!snapshot.online) {
+          tone = "off";
+          text = "手环离线，显示上次数据";
+        } else if (!hr) {
+          tone = "ok";
+          text = "已连接，等待心率数据";
+        } else if (hr.field.stale) {
+          tone = "warn";
+          text = "心率数据已过期";
+        } else if (lastHrSampleAt && now - lastHrSampleAt > 20_000) {
+          tone = "warn";
+          text = `心率 ${elapsedText(now - lastHrSampleAt)}未更新`;
+        } else {
+          tone = "live";
+          text = "实时监测中";
+          live = true;
+        }
+
+        el.statusLine.dataset.tone = tone;
+        el.statusText.textContent = text;
+        document.body.classList.toggle("live", live);
+
+        if (live && hr) {
+          const bpm = Math.max(30, Math.min(220, hr.value));
+          document.documentElement.style.setProperty("--beat", (60 / bpm).toFixed(3) + "s");
+        }
+      }
+
+      function renderMetadata() {
+        if (!snapshot) return;
+        const name = snapshot.device && snapshot.device.display_name;
+        el.deviceName.textContent = name || "未命名手环";
+        const session = snapshot.session_id || "";
+        el.sessionShort.textContent = session ? session.slice(0, 10) + "…" : "—";
+        el.syncTime.textContent = lastSnapshotAt ? relativeTime(lastSnapshotAt) : "—";
+        el.syncTime.title = lastSnapshotAt ? absoluteTime(lastSnapshotAt) : "";
+      }
+
+      function pushSample(value, key, sampleTs) {
+        if (!Number.isFinite(value)) return;
+        if (key && key === lastHrKey) return;
+        lastHrKey = key || "";
+        const ts = timestampMs(sampleTs) || Date.now();
+        lastHrSampleAt = ts;
+        samples.push({ ts, value });
+        trimSamples();
+        drawChart();
+      }
+
+      function trimSamples() {
+        const cutoff = Date.now() - HISTORY_WINDOW_MS;
+        while (samples.length && samples[0].ts < cutoff) samples.shift();
+      }
+
+      function applySnapshot(message, meta = {}) {
+        if (!message || message.type !== "snapshot") return;
+        snapshot = message;
+        const receivedWall = timestampMs(meta.receivedWall) || Date.now();
+        const serverTime = timestampMs(message.server_time) || Date.now();
+        const snapshotTs = timestampMs(message.last_source_ts) || serverTime;
+        lastSnapshotAt = snapshotTs;
+
+        const renderStarted = performance.now();
+        const hr = fieldNumber("metrics", "hr_bpm");
+        if (hr) {
+          const sampleTs = fieldTimestamp(hr.field, snapshotTs);
+          const key = [sampleTs, hr.value].join(":");
+          pushSample(hr.value, key, sampleTs);
+        }
+
+        renderMetrics();
+        renderDetails();
+        const nextHealthKey = JSON.stringify([message.state?.sleep_state, message.state?.sleep_stage, ...["sleep_summary", "sleep_report", "sleep_session", "sleep_score", "hrv_ms", "hrv_status", "hrv_night", "hrv_baseline"].map((name) => message.metrics?.[name])]);
+        if (nextHealthKey !== healthSnapshotKey) {
+          healthSnapshotKey = nextHealthKey;
+          renderHealth();
+        }
+        renderMetadata();
+        renderStatus();
+        renderActionStatus();
+        lastTimingMeta = {
+          transport: meta.transport || "快照",
+          receivedWall,
+          renderMs: performance.now() - renderStarted,
+        };
+        renderTimingPanel();
+      }
+
+      function showAuth(message, allowCancel) {
+        el.auth.hidden = false;
+        el.authError.textContent = message || "";
+        el.authCancel.hidden = !allowCancel;
+        el.authSubmit.textContent = allowCancel ? "保存并重连" : "开始查看";
+        el.tokenInput.value = allowCancel ? token : "";
+        if (allowCancel) el.tokenInput.placeholder = "已保存，可粘贴新令牌替换";
+        else el.tokenInput.placeholder = "RELAY_TOKEN";
+        setTimeout(() => {
+          try { el.tokenInput.focus(); } catch (_) {}
+        }, 50);
+      }
+
+      function hideAuth() {
+        el.auth.hidden = true;
+        el.authError.textContent = "";
+      }
+
+      async function apiJSON(path, options = {}) {
+        const method = options.method || "GET";
+        const headers = new Headers(options.headers || {});
+        headers.set("Authorization", "Bearer " + token);
+        headers.set("Accept", "application/json");
+        let body;
+        if (options.body !== undefined) {
+          body = typeof options.body === "string" ? options.body : JSON.stringify(options.body);
+          if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+        }
+        const response = await fetch(path, { method, headers, body, cache: "no-store" });
+        let payload = null;
+        try { payload = await response.json(); } catch (_) {}
+        if (response.status === 401 || response.status === 403) {
+          const err = new Error("访问令牌无效");
+          err.unauthorized = true;
+          throw err;
+        }
+        if (!response.ok) {
+          const message = payload && typeof payload.error === "string" && payload.error
+            ? payload.error
+            : "服务返回 HTTP " + response.status;
+          const err = new Error(message);
+          err.status = response.status;
+          throw err;
+        }
+        return payload;
+      }
+
+      function handleUnauthorized() {
+        storeToken("");
+        token = "";
+        disconnectWS();
+        snapshot = null;
+        resetHealth();
+        commands = [];
+        commandsLoaded = false;
+        commandsLoading = false;
+        lastCommandsSyncAt = 0;
+        renderStatus();
+        renderActionStatus();
+        renderCommands();
+        renderPrivacy(false, "访问令牌无效，请重新输入");
+        $("visitorSettings").disabled = true;
+        managedIncidents = [];
+        incidentsLoaded = false;
+        incidentsLoading = false;
+        resetIncidentForm();
+        renderManagedIncidents();
+        if (el.incidentsMeta) el.incidentsMeta.textContent = "等待同步";
+        showAuth("访问令牌无效或已过期，请重新输入", false);
+      }
+
+      function showCommandFeedback(message, tone) {
+        if (!el.commandFeedback) return;
+        if (commandFeedbackTimer) {
+          clearTimeout(commandFeedbackTimer);
+          commandFeedbackTimer = null;
+        }
+        if (!message) {
+          el.commandFeedback.hidden = true;
+          el.commandFeedback.textContent = "";
+          return;
+        }
+        el.commandFeedback.hidden = false;
+        el.commandFeedback.dataset.tone = tone || "info";
+        el.commandFeedback.textContent = message;
+        if (tone !== "error") {
+          commandFeedbackTimer = setTimeout(() => {
+            el.commandFeedback.hidden = true;
+            el.commandFeedback.textContent = "";
+            commandFeedbackTimer = null;
+          }, 5000);
+        }
+      }
+
+      function updateActionButtons() {
+        const disabled = !token || pendingActionRequests > 0;
+        for (const button of [el.vibrateSendBtn, el.vibrateCancelBtn, el.notifySendBtn]) {
+          if (button) button.disabled = disabled;
+        }
+        if (el.notifyForm) el.notifyForm.setAttribute("aria-busy", pendingActionRequests > 0 ? "true" : "false");
+      }
+
+      function renderPrivacy(isPrivate, message) {
+        if (el.privacyToggle) {
+          el.privacyToggle.checked = !!isPrivate;
+          el.privacyToggle.disabled = !token || privacySaving;
+        }
+        if (el.privacyTitle) el.privacyTitle.textContent = isPrivate ? "已隐身" : "公开中";
+        if (el.privacyHint) {
+          el.privacyHint.textContent = message || (isPrivate
+            ? "对外页面当前显示「已隐身」，不会展示状态"
+            : "手动隐身会立即隐藏对外页面上的状态");
+        }
+      }
+
+      async function loadPrivacy() {
+        loadVisitorSettings();
+        if (!token) {
+          renderPrivacy(false, "输入访问令牌后可管理公开状态");
+          return;
+        }
+        const activeToken = token;
+        try {
+          const payload = await apiJSON("/api/private/privacy");
+          if (token !== activeToken) return;
+          renderPrivacy(!!(payload && payload.private));
+        } catch (error) {
+          if (token !== activeToken) return;
+          if (error && error.unauthorized) {
+            handleUnauthorized();
+            return;
+          }
+          if (el.privacyHint) el.privacyHint.textContent = "读取隐身开关失败，请稍后重试";
+        }
+      }
+
+      const visitorFields = {
+        poke_enabled: "visitorPokeEnabled",
+        poke_vibrate: "visitorPokeVibrate",
+        feed_enabled: "visitorFeedEnabled",
+        feed_vibrate: "visitorFeedVibrate",
+      };
+      let visitorSettingsVersion = 0;
+
+      function visitorTime(minutes) {
+        return [Math.floor(minutes / 60), minutes % 60].map(value => String(value).padStart(2, "0")).join(":");
+      }
+
+      async function loadVisitorSettings(body) {
+        const panel = $("visitorSettings");
+        const hint = $("visitorSettingsHint");
+        const version = ++visitorSettingsVersion;
+        const activeToken = token;
+        panel.disabled = true;
+        if (!activeToken) {
+          hint.textContent = "输入访问令牌后可管理公开页互动";
+          return;
+        }
+        hint.textContent = body ? "正在保存…" : "正在读取…";
+        try {
+          const settings = await apiJSON("/api/private/silema/interaction", body ? { method: "POST", body } : {});
+          if (version !== visitorSettingsVersion || token !== activeToken) return;
+          for (const [key, id] of Object.entries(visitorFields)) $(id).checked = settings[key];
+          $("visitorQuietStart").value = visitorTime(settings.quiet_start);
+          $("visitorQuietEnd").value = visitorTime(settings.quiet_end);
+          hint.textContent = settings.configured ? (body ? "互动设置已保存" : "") : "Relay 尚未配置人机校验";
+          panel.disabled = false;
+        } catch (error) {
+          if (version !== visitorSettingsVersion || token !== activeToken) return;
+          if (error.unauthorized) {
+            handleUnauthorized();
+            return;
+          }
+          hint.textContent = body ? "保存互动设置失败" : "读取互动设置失败";
+          panel.disabled = !body;
+        }
+      }
+
+      function saveVisitorSettings() {
+        const start = $("visitorQuietStart").value;
+        const end = $("visitorQuietEnd").value;
+        if (!start || !end) {
+          $("visitorSettingsHint").textContent = "请填写免打扰的起止时间";
+          return;
+        }
+        const toMinutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+        const body = { quiet_start: toMinutes(start), quiet_end: toMinutes(end) };
+        for (const [key, id] of Object.entries(visitorFields)) body[key] = $(id).checked;
+        loadVisitorSettings(body);
+      }
+
+      async function updatePrivacy(isPrivate) {
+        if (!token || privacySaving) return;
+        const activeToken = token;
+        privacySaving = true;
+        renderPrivacy(isPrivate, "正在保存…");
+        try {
+          const payload = await apiJSON("/api/private/privacy", {
+            method: "POST",
+            body: { private: isPrivate },
+          });
+          if (token !== activeToken) return;
+          renderPrivacy(!!(payload && payload.private));
+        } catch (error) {
+          if (token !== activeToken) return;
+          if (error && error.unauthorized) {
+            handleUnauthorized();
+            return;
+          }
+          renderPrivacy(!isPrivate, "保存失败，请稍后重试");
+        } finally {
+          privacySaving = false;
+          if (el.privacyToggle) el.privacyToggle.disabled = !token;
+        }
+      }
+
+      function renderActionStatus() {
+        if (!el.actionDeviceStatus || !el.actionDeviceText) return;
+        const online = !!(snapshot && snapshot.online);
+        let tone = "off";
+        let text = "等待连接";
+        if (!token) {
+          tone = "off";
+          text = "未配置令牌";
+        } else if (!wsOpen) {
+          tone = "warn";
+          text = "连接断开，正在重连…";
+        } else if (!snapshot) {
+          tone = "warn";
+          text = "正在读取设备状态…";
+        } else if (!online) {
+          tone = "off";
+          text = "手环离线，命令会排队等待重连";
+        } else {
+          const name = snapshot.device && snapshot.device.display_name;
+          tone = "ok";
+          text = name ? `手环在线 · ${name}` : "手环在线";
+        }
+        el.actionDeviceStatus.dataset.tone = tone;
+        el.actionDeviceText.textContent = text;
+        updateActionButtons();
+      }
+
+      function parseCommandAction(command) {
+        let action = command && command.action;
+        if (typeof action === "string") {
+          try { action = JSON.parse(action); } catch (_) { action = {}; }
+        }
+        return action && typeof action === "object" ? action : {};
+      }
+
+      function commandKind(command) {
+        return parseCommandAction(command).type === "notify" ? "notify" : "vibrate";
+      }
+
+      function commandDisplay(command) {
+        const action = parseCommandAction(command);
+        const type = action.type || "";
+        if (type === "notify") {
+          const lines = [];
+          if (typeof action.title === "string" && action.title) lines.push(`标题：${action.title}`);
+          if (typeof action.body === "string" && action.body) lines.push(`内容：${action.body}`);
+          return { name: "通知", detail: lines.join("\n") || "（空通知）" };
+        }
+        if (type === "vibrate") {
+          if (action.cancel) return { name: "停止振动", detail: "" };
+          if (typeof action.preset === "string" && action.preset) {
+            return { name: "振动", detail: VIBRATE_PRESET_LABELS[action.preset] || action.preset };
+          }
+          if (Array.isArray(action.pattern) && action.pattern.length) {
+            return { name: "振动", detail: `自定义节奏：${action.pattern.join(" / ")} ms` };
+          }
+          if (Number.isFinite(Number(action.duration_ms))) {
+            return { name: "振动", detail: `时长：${action.duration_ms} ms` };
+          }
+          return { name: "振动", detail: "" };
+        }
+        return { name: type || "命令", detail: "" };
+      }
+
+      function commandMetaText(command) {
+        const status = command.status || "queued";
+        const created = formatClock(command.created_at);
+        if (status === "queued") return `创建于 ${created} · 有效至 ${formatClock(command.expires_at)}`;
+        if (status === "sent") return `下发 ${formatClock(command.sent_at || command.created_at)} · 有效至 ${formatClock(command.expires_at)}`;
+        if (status === "succeeded" || status === "failed") return `完成于 ${formatClock(command.completed_at || command.updated_at)}`;
+        if (status === "expired") return `过期于 ${formatClock(command.expires_at)}`;
+        if (status === "canceled") return `取消于 ${formatClock(command.completed_at || command.updated_at)}`;
+        return `创建于 ${created}`;
+      }
+
+      function sortCommands(items) {
+        return items.slice().sort((a, b) => {
+          const timeDiff = (Number(b && b.created_at) || 0) - (Number(a && a.created_at) || 0);
+          if (timeDiff !== 0) return timeDiff;
+          return String((b && b.id) || "").localeCompare(String((a && a.id) || ""));
+        });
+      }
+
+      function renderCommandsMeta() {
+        if (!el.commandsMeta) return;
+        if (!commandsLoaded) {
+          el.commandsMeta.textContent = "等待同步";
+          return;
+        }
+        if (!commands.length) {
+          el.commandsMeta.textContent = "暂无命令";
+          return;
+        }
+        const sync = lastCommandsSyncAt ? ` · 更新 ${relativeTime(lastCommandsSyncAt)}` : "";
+        el.commandsMeta.textContent = `共 ${commands.length} 条${sync}`;
+      }
+
+      function renderCommands() {
+        if (!el.commandList || !el.commandsEmpty) return;
+        el.commandsEmpty.hidden = commands.length > 0;
+        el.commandList.replaceChildren();
+        for (const command of commands) {
+          const status = command.status || "queued";
+          const kind = commandKind(command);
+          const display = commandDisplay(command);
+          const item = document.createElement("div");
+          item.className = "command-item";
+          item.dataset.commandId = command.id || "";
+
+          const main = document.createElement("div");
+          main.className = "command-main";
+
+          const glyph = document.createElement("span");
+          glyph.className = "command-glyph";
+          glyph.dataset.kind = kind;
+          glyph.innerHTML = COMMAND_GLYPHS[kind] || COMMAND_GLYPHS.vibrate;
+
+          const summary = document.createElement("div");
+          summary.className = "command-summary";
+
+          const name = document.createElement("div");
+          name.className = "command-name";
+          name.textContent = display.name;
+          summary.append(name);
+
+          if (display.detail) {
+            const detail = document.createElement("div");
+            detail.className = "command-sub";
+            detail.textContent = display.detail;
+            summary.append(detail);
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "command-meta";
+          meta.textContent = commandMetaText(command);
+          summary.append(meta);
+
+          if (status === "failed" && command.error) {
+            const error = document.createElement("div");
+            error.className = "command-meta command-meta-error";
+            error.textContent = command.error;
+            summary.append(error);
+          }
+          main.append(glyph, summary);
+
+          const side = document.createElement("div");
+          side.className = "command-side";
+          const badge = document.createElement("span");
+          badge.className = "command-status";
+          badge.dataset.status = status;
+          badge.textContent = COMMAND_STATUS_LABELS[status] || status;
+          side.append(badge);
+          if (command.rtt_ms !== undefined && command.rtt_ms !== null && Number.isFinite(Number(command.rtt_ms))) {
+            const rtt = document.createElement("span");
+            rtt.className = "command-rtt";
+            rtt.textContent = `${command.rtt_ms} ms`;
+            side.append(rtt);
+          }
+
+          item.append(main, side);
+          el.commandList.append(item);
+        }
+        renderCommandsMeta();
+      }
+
+      function upsertCommand(command) {
+        if (!command || !command.id) return;
+        const index = commands.findIndex((item) => item && item.id === command.id);
+        if (index >= 0) commands[index] = command;
+        else commands.push(command);
+        commands = sortCommands(commands);
+        commandsLoaded = true;
+        lastCommandsSyncAt = Date.now();
+        renderCommands();
+      }
+
+      function applyCommands(list) {
+        if (!Array.isArray(list)) return;
+        commands = sortCommands(list);
+        commandsLoaded = true;
+        lastCommandsSyncAt = Date.now();
+        renderCommands();
+      }
+
+      async function loadCommands() {
+        if (!token || commandsLoading) return;
+        const activeToken = token;
+        commandsLoading = true;
+        try {
+          const payload = await apiJSON("/api/private/commands?limit=50");
+          if (token !== activeToken) return;
+          const list = payload && Array.isArray(payload.commands) ? payload.commands : [];
+          commands = sortCommands(list);
+          commandsLoaded = true;
+          lastCommandsSyncAt = Date.now();
+          renderCommands();
+        } catch (error) {
+          if (token !== activeToken) return;
+          if (error && error.unauthorized) {
+            handleUnauthorized();
+            return;
+          }
+          renderCommandsMeta();
+        } finally {
+          commandsLoading = false;
+        }
+      }
+
+      async function sendCommandAction(action, successMessage) {
+        if (!token) {
+          showCommandFeedback("请先配置访问令牌", "error");
+          return;
+        }
+        if (pendingActionRequests > 0) return;
+        pendingActionRequests += 1;
+        updateActionButtons();
+        showCommandFeedback("正在发送命令…", "info");
+        const activeToken = token;
+        try {
+          const payload = await apiJSON("/api/private/commands", {
+            method: "POST",
+            body: { action, ttl_sec: COMMAND_TTL_SECONDS, source: "web" },
+          });
+          if (token !== activeToken) return;
+          const command = payload && payload.command ? payload.command : null;
+          if (command) upsertCommand(command);
+          const online = !!(snapshot && snapshot.online);
+          showCommandFeedback(online ? successMessage : `${successMessage}，手环当前离线，命令已排队等待重连`, "ok");
+        } catch (error) {
+          if (token !== activeToken) return;
+          if (error && error.unauthorized) {
+            handleUnauthorized();
+            showCommandFeedback("访问令牌无效或已过期，请重新输入", "error");
+            return;
+          }
+          showCommandFeedback(error instanceof Error && error.message ? error.message : "发送失败，请稍后重试", "error");
+        } finally {
+          pendingActionRequests = Math.max(0, pendingActionRequests - 1);
+          updateActionButtons();
+        }
+      }
+
+      function pad2(value) {
+        return String(value).padStart(2, "0");
+      }
+
+      function incidentMsToInput(ms) {
+        const value = Number(ms);
+        if (!Number.isFinite(value) || value <= 0) return "";
+        const date = new Date(value + 8 * 3600 * 1000);
+        return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())}T${pad2(date.getUTCHours())}:${pad2(date.getUTCMinutes())}`;
+      }
+
+      function incidentInputToMs(value) {
+        const text = String(value || "").trim();
+        if (!text) return null;
+        const normalized = text.length === 16 ? text + ":00" : text;
+        const parsed = Date.parse(normalized + "+08:00");
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+
+      function formatIncidentDateTime(ms) {
+        const value = Number(ms);
+        if (!Number.isFinite(value) || value <= 0) return "—";
+        const date = new Date(value + 8 * 3600 * 1000);
+        return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())} ${pad2(date.getUTCHours())}:${pad2(date.getUTCMinutes())}`;
+      }
+
+      function showIncidentFeedback(message, tone) {
+        if (!el.incidentFeedback) return;
+        if (incidentFeedbackTimer) {
+          clearTimeout(incidentFeedbackTimer);
+          incidentFeedbackTimer = null;
+        }
+        if (!message) {
+          el.incidentFeedback.hidden = true;
+          el.incidentFeedback.textContent = "";
+          return;
+        }
+        el.incidentFeedback.hidden = false;
+        el.incidentFeedback.dataset.tone = tone || "info";
+        el.incidentFeedback.textContent = message;
+        if (tone !== "error") {
+          incidentFeedbackTimer = setTimeout(() => {
+            el.incidentFeedback.hidden = true;
+            el.incidentFeedback.textContent = "";
+            incidentFeedbackTimer = null;
+          }, 5000);
+        }
+      }
+
+      function updateIncidentButtons() {
+        if (el.incidentSubmitBtn) el.incidentSubmitBtn.disabled = incidentSubmitting || !token;
+        if (el.incidentAddUpdateBtn) el.incidentAddUpdateBtn.disabled = incidentSubmitting || !token || !editingIncidentId;
+        if (el.incidentsRefreshBtn) el.incidentsRefreshBtn.disabled = incidentsLoading || !token;
+      }
+
+      function resetIncidentUpdateFields() {
+        if (el.incidentUpdateAtInput) el.incidentUpdateAtInput.value = incidentMsToInput(Date.now());
+        if (el.incidentUpdateTitleInput) el.incidentUpdateTitleInput.value = "";
+        if (el.incidentUpdateTextInput) el.incidentUpdateTextInput.value = "";
+      }
+
+      function resetIncidentForm() {
+        editingIncidentId = "";
+        editingIncidentResolvedAt = null;
+        if (el.incidentForm) el.incidentForm.reset();
+        if (el.incidentComponent) el.incidentComponent.value = "core_vitality";
+        if (el.incidentKind) el.incidentKind.value = "info";
+        if (el.incidentStartInput) el.incidentStartInput.value = incidentMsToInput(Date.now());
+        if (el.incidentEndInput) el.incidentEndInput.value = "";
+        if (el.incidentUpdatesSection) el.incidentUpdatesSection.hidden = true;
+        resetIncidentUpdateFields();
+        if (el.incidentFormTitle) el.incidentFormTitle.textContent = "新建事件";
+        if (el.incidentSubmitBtn) el.incidentSubmitBtn.textContent = "创建事件";
+        if (el.incidentCancelBtn) el.incidentCancelBtn.hidden = true;
+        updateIncidentButtons();
+      }
+
+      function editIncident(item) {
+        if (!item || item.source !== "manual") return;
+        editingIncidentId = item.id || "";
+        editingIncidentResolvedAt = item.resolved_at || null;
+        if (el.incidentComponent) el.incidentComponent.value = item.component || "core_vitality";
+        if (el.incidentKind) el.incidentKind.value = item.kind || "info";
+        if (el.incidentTitleInput) el.incidentTitleInput.value = item.title || "";
+        if (el.incidentSummaryInput) el.incidentSummaryInput.value = item.summary || "";
+        if (el.incidentStartInput) el.incidentStartInput.value = incidentMsToInput(item.started_at);
+        if (el.incidentEndInput) el.incidentEndInput.value = item.resolved_at ? incidentMsToInput(item.resolved_at) : "";
+        if (el.incidentUpdatesSection) el.incidentUpdatesSection.hidden = false;
+        resetIncidentUpdateFields();
+        if (el.incidentFormTitle) el.incidentFormTitle.textContent = "编辑事件";
+        if (el.incidentSubmitBtn) el.incidentSubmitBtn.textContent = "保存修改";
+        if (el.incidentCancelBtn) el.incidentCancelBtn.hidden = false;
+        showIncidentFeedback("", "info");
+        updateIncidentButtons();
+        try { el.incidentForm.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {}
+      }
+
+      function renderManagedIncidents() {
+        if (!el.incidentsList) return;
+        const items = Array.isArray(managedIncidents) ? managedIncidents : [];
+        el.incidentsList.textContent = "";
+        if (el.incidentsEmpty) el.incidentsEmpty.hidden = items.length > 0;
+        if (!items.length) return;
+
+        const ongoing = items
+          .filter((item) => item && (item.ongoing || !item.resolved_at))
+          .sort((a, b) => Number(b.started_at || 0) - Number(a.started_at || 0));
+        const resolved = items
+          .filter((item) => item && !item.ongoing && item.resolved_at)
+          .sort((a, b) => Number(b.started_at || 0) - Number(a.started_at || 0));
+
+        const appendGroup = (title, list) => {
+          if (!list.length) return;
+          const heading = document.createElement("div");
+          heading.className = "incident-group-title";
+          heading.textContent = title;
+          el.incidentsList.append(heading);
+          list.forEach((item) => {
+            const isOngoing = !!(item.ongoing || !item.resolved_at);
+            const card = document.createElement("article");
+            card.className = "managed-incident";
+            card.dataset.ongoing = String(isOngoing);
+
+            const head = document.createElement("div");
+            head.className = "managed-incident-head";
+            const titleRow = document.createElement("div");
+            titleRow.className = "managed-incident-title-row";
+            const dot = document.createElement("span");
+            dot.className = "managed-incident-dot tone-" + (INCIDENT_KIND_TONES[item.kind] || "gray");
+            const title = document.createElement("span");
+            title.className = "managed-incident-title";
+            title.textContent = item.title || "未命名事件";
+            titleRow.append(dot, title);
+
+            const badges = document.createElement("div");
+            badges.className = "incident-badges";
+            const statusBadge = document.createElement("span");
+            statusBadge.className = "incident-badge " + (isOngoing ? "ongoing" : "resolved");
+            statusBadge.textContent = isOngoing
+              ? (item.kind === "unresponsive" ? "长期无响应" : "进行中")
+              : "已结束";
+            const sourceBadge = document.createElement("span");
+            sourceBadge.className = "incident-badge " + (item.source === "auto" ? "auto" : "manual");
+            sourceBadge.textContent = item.source === "auto" ? "自动检测" : "手动发布";
+            badges.append(statusBadge, sourceBadge);
+            head.append(titleRow, badges);
+
+            const meta = document.createElement("div");
+            meta.className = "managed-incident-meta";
+            const componentLabel = INCIDENT_COMPONENT_LABELS[item.component] || item.component || "未知组件";
+            const kindLabel = INCIDENT_KIND_LABELS[item.kind] || item.kind || "事件";
+            const range = isOngoing
+              ? `${formatIncidentDateTime(item.started_at)} – 至今`
+              : `${formatIncidentDateTime(item.started_at)} – ${formatIncidentDateTime(item.resolved_at)}`;
+            const storedTimeline = Array.isArray(item.timeline) ? item.timeline : [];
+            const timelineEntries = item.source === "manual" && storedTimeline.length > 0 && item.summary
+              ? [{ at: item.started_at, title: item.title, text: item.summary }, ...storedTimeline]
+              : storedTimeline;
+            const hasTimeline = timelineEntries.length > 0;
+            meta.textContent = hasTimeline
+              ? `${componentLabel} · ${kindLabel}`
+              : `${componentLabel} · ${kindLabel} · ${range}`;
+
+            card.append(head, meta);
+            if (hasTimeline) {
+              const timeline = document.createElement("ol");
+              timeline.className = "managed-incident-timeline";
+              let previousTime;
+              timelineEntries.forEach((update, index) => {
+                const row = document.createElement("li");
+                row.className = "managed-incident-summary managed-incident-update";
+                if (update.at !== previousTime) {
+                  const time = document.createElement("time");
+                  time.dateTime = new Date(update.at).toISOString();
+                  time.textContent = formatIncidentDateTime(update.at);
+                  row.append(time);
+                }
+                if (update.title && (index > 0 || update.title !== item.title)) {
+                  const title = document.createElement("strong");
+                  title.textContent = update.title;
+                  row.append(title);
+                }
+                if (update.text) row.append(update.text);
+                timeline.append(row);
+                previousTime = update.at;
+              });
+              card.append(timeline);
+            } else if (item.summary) {
+              const summary = document.createElement("p");
+              summary.className = "managed-incident-summary";
+              summary.textContent = item.summary;
+              card.append(summary);
+            }
+            const actions = document.createElement("div");
+            actions.className = "managed-incident-actions";
+            if (item.source === "manual") {
+              const editBtn = document.createElement("button");
+              editBtn.type = "button";
+              editBtn.className = "mini-btn";
+              editBtn.textContent = "编辑";
+              editBtn.addEventListener("click", () => editIncident(item));
+              actions.append(editBtn);
+              const updateBtn = document.createElement("button");
+              updateBtn.type = "button";
+              updateBtn.className = "mini-btn";
+              updateBtn.textContent = "添加动态";
+              updateBtn.addEventListener("click", () => {
+                editIncident(item);
+                if (el.incidentUpdateTextInput) {
+                  try { el.incidentUpdateTextInput.focus(); } catch (_) {}
+                }
+              });
+              actions.append(updateBtn);
+              if (isOngoing) {
+                const resolveBtn = document.createElement("button");
+                resolveBtn.type = "button";
+                resolveBtn.className = "mini-btn primary";
+                resolveBtn.textContent = "结束事件";
+                resolveBtn.addEventListener("click", () => resolveIncident(item));
+                actions.append(resolveBtn);
+              }
+            }
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "mini-btn";
+            deleteBtn.textContent = "删除";
+            deleteBtn.setAttribute("aria-label", "删除事件「" + title.textContent + "」");
+            deleteBtn.addEventListener("click", () => deleteIncident(item, deleteBtn));
+            actions.append(deleteBtn);
+            card.append(actions);
+            el.incidentsList.append(card);
+          });
+        };
+
+        appendGroup("进行中", ongoing);
+        appendGroup("已结束", resolved);
+      }
+
+      async function loadIncidents(force = false) {
+        if (!token) {
+          managedIncidents = [];
+          incidentsLoaded = true;
+          renderManagedIncidents();
+          if (el.incidentsMeta) el.incidentsMeta.textContent = "请先配置访问令牌";
+          updateIncidentButtons();
+          return;
+        }
+        if (incidentsLoading && !force) return;
+        if (incidentsLoading) return;
+        const activeToken = token;
+        incidentsLoading = true;
+        if (el.incidentsRefreshBtn) el.incidentsRefreshBtn.textContent = "刷新中…";
+        if (el.incidentsMeta) el.incidentsMeta.textContent = "正在读取事件…";
+        updateIncidentButtons();
+        try {
+          const payload = await apiJSON("/api/private/incidents");
+          if (token !== activeToken) return;
+          managedIncidents = payload && Array.isArray(payload.items) ? payload.items : [];
+          incidentsLoaded = true;
+          renderManagedIncidents();
+          if (el.incidentsMeta) el.incidentsMeta.textContent = `共 ${managedIncidents.length} 条 · 更新 ${formatClock(Date.now())}`;
+        } catch (error) {
+          if (token !== activeToken) return;
+          if (error && error.unauthorized) {
+            handleUnauthorized();
+            return;
+          }
+          incidentsLoaded = true;
+          renderManagedIncidents();
+          if (el.incidentsMeta) el.incidentsMeta.textContent = "读取失败";
+          showIncidentFeedback(error instanceof Error && error.message ? error.message : "读取事件失败，请稍后重试", "error");
+        } finally {
+          incidentsLoading = false;
+          if (el.incidentsRefreshBtn) el.incidentsRefreshBtn.textContent = "刷新列表";
+          updateIncidentButtons();
+        }
+      }
+
+      async function resolveIncident(item) {
+        if (!token) {
+          showIncidentFeedback("请先配置访问令牌", "error");
+          return;
+        }
+        if (!item || !item.id || incidentSubmitting) return;
+        const activeToken = token;
+        incidentSubmitting = true;
+        updateIncidentButtons();
+        try {
+          await apiJSON(`/api/private/incidents/${encodeURIComponent(item.id)}`, {
+            method: "PATCH",
+            body: { resolved_at: Date.now() },
+          });
+          if (token !== activeToken) return;
+          if (editingIncidentId === item.id) resetIncidentForm();
+          showIncidentFeedback("事件已标记为结束", "ok");
+          await loadIncidents(true);
+        } catch (error) {
+          if (token !== activeToken) return;
+          if (error && error.unauthorized) {
+            handleUnauthorized();
+            showIncidentFeedback("访问令牌无效或已过期，请重新输入", "error");
+            return;
+          }
+          showIncidentFeedback(error instanceof Error && error.message ? error.message : "结束事件失败，请稍后重试", "error");
+        } finally {
+          incidentSubmitting = false;
+          updateIncidentButtons();
+        }
+      }
+
+      async function addIncidentUpdate() {
+        if (!token) {
+          showIncidentFeedback("请先配置访问令牌", "error");
+          return;
+        }
+        if (!editingIncidentId || incidentSubmitting) return;
+        const title = el.incidentUpdateTitleInput ? el.incidentUpdateTitleInput.value.trim() : "";
+        const text = el.incidentUpdateTextInput ? el.incidentUpdateTextInput.value.trim() : "";
+        const at = incidentInputToMs(el.incidentUpdateAtInput ? el.incidentUpdateAtInput.value : "");
+        if (!text) {
+          showIncidentFeedback("请填写动态内容", "error");
+          if (el.incidentUpdateTextInput) el.incidentUpdateTextInput.focus();
+          return;
+        }
+        if (!at) {
+          showIncidentFeedback("请填写有效的动态时间", "error");
+          if (el.incidentUpdateAtInput) el.incidentUpdateAtInput.focus();
+          return;
+        }
+        const activeToken = token;
+        const incidentId = editingIncidentId;
+        incidentSubmitting = true;
+        updateIncidentButtons();
+        try {
+          await apiJSON(`/api/private/incidents/${encodeURIComponent(incidentId)}/updates`, {
+            method: "POST",
+            body: { at, title, text },
+          });
+          if (token !== activeToken) return;
+          if (el.incidentUpdateTitleInput) el.incidentUpdateTitleInput.value = "";
+          if (el.incidentUpdateTextInput) el.incidentUpdateTextInput.value = "";
+          if (el.incidentUpdateAtInput) el.incidentUpdateAtInput.value = incidentMsToInput(Date.now());
+          showIncidentFeedback("后续动态已添加并发布到公开状态页", "ok");
+          await loadIncidents(true);
+        } catch (error) {
+          if (token !== activeToken) return;
+          if (error && error.unauthorized) {
+            handleUnauthorized();
+            showIncidentFeedback("访问令牌无效或已过期，请重新输入", "error");
+            return;
+          }
+          showIncidentFeedback(error instanceof Error && error.message ? error.message : "添加动态失败，请稍后重试", "error");
+        } finally {
+          incidentSubmitting = false;
+          updateIncidentButtons();
+        }
+      }
+
+      async function deleteIncident(item, button) {
+        if (!token || !item?.id || incidentSubmitting) return;
+        if (!window.confirm(`删除「${item.title || "未命名事件"}」？它将从管理列表和公开状态页移除。`)) return;
+        const activeToken = token;
+        incidentSubmitting = true;
+        button.disabled = true;
+        updateIncidentButtons();
+        try {
+          await apiJSON(`/api/private/incidents/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+          if (token !== activeToken) return;
+          managedIncidents = managedIncidents.filter(incident => incident.id !== item.id);
+          renderManagedIncidents();
+          if (editingIncidentId === item.id) resetIncidentForm();
+          showIncidentFeedback("事件已删除", "ok");
+          await loadIncidents(true);
+        } catch (error) {
+          if (token !== activeToken) return;
+          if (error.unauthorized) {
+            handleUnauthorized();
+            return;
+          }
+          showIncidentFeedback("删除事件失败，请稍后重试", "error");
+        } finally {
+          incidentSubmitting = false;
+          button.disabled = false;
+          updateIncidentButtons();
+        }
+      }
+
+      async function submitIncidentForm(event) {
+        if (event) event.preventDefault();
+        if (!token) {
+          showIncidentFeedback("请先配置访问令牌", "error");
+          return;
+        }
+        if (incidentSubmitting) return;
+        const component = el.incidentComponent ? el.incidentComponent.value : "";
+        const kind = el.incidentKind ? el.incidentKind.value : "";
+        const title = el.incidentTitleInput ? el.incidentTitleInput.value.trim() : "";
+        const summary = el.incidentSummaryInput ? el.incidentSummaryInput.value.trim() : "";
+        const startedAt = incidentInputToMs(el.incidentStartInput ? el.incidentStartInput.value : "");
+        const resolvedAt = incidentInputToMs(el.incidentEndInput ? el.incidentEndInput.value : "");
+        if (!title) {
+          showIncidentFeedback("请填写事件标题", "error");
+          if (el.incidentTitleInput) el.incidentTitleInput.focus();
+          return;
+        }
+        if (!summary) {
+          showIncidentFeedback("请填写事件说明", "error");
+          if (el.incidentSummaryInput) el.incidentSummaryInput.focus();
+          return;
+        }
+        if (!startedAt) {
+          showIncidentFeedback("请填写有效的开始时间", "error");
+          if (el.incidentStartInput) el.incidentStartInput.focus();
+          return;
+        }
+        if (resolvedAt !== null && resolvedAt < startedAt) {
+          showIncidentFeedback("结束时间不能早于开始时间", "error");
+          if (el.incidentEndInput) el.incidentEndInput.focus();
+          return;
+        }
+        const body = { component, kind, title, summary, started_at: startedAt };
+        if (resolvedAt !== null) body.resolved_at = resolvedAt;
+        const isEdit = !!editingIncidentId;
+        const activeToken = token;
+        incidentSubmitting = true;
+        updateIncidentButtons();
+        try {
+          await apiJSON(isEdit ? `/api/private/incidents/${encodeURIComponent(editingIncidentId)}` : "/api/private/incidents", {
+            method: isEdit ? "PATCH" : "POST",
+            body,
+          });
+          if (token !== activeToken) return;
+          resetIncidentForm();
+          showIncidentFeedback(isEdit ? "事件已更新" : "事件已创建并发布到公开状态页", "ok");
+          await loadIncidents(true);
+        } catch (error) {
+          if (token !== activeToken) return;
+          if (error && error.unauthorized) {
+            handleUnauthorized();
+            showIncidentFeedback("访问令牌无效或已过期，请重新输入", "error");
+            return;
+          }
+          showIncidentFeedback(error instanceof Error && error.message ? error.message : "保存事件失败，请稍后重试", "error");
+        } finally {
+          incidentSubmitting = false;
+          updateIncidentButtons();
+        }
+      }
+
+      function pageFromLocation() {
+        if (window.location.hash === "#actions") return "actions";
+        if (window.location.hash === "#incidents") return "incidents";
+        return "live";
+      }
+
+      function applyPage(page) {
+        const showActions = page === "actions";
+        const showIncidents = page === "incidents";
+        activePage = showActions ? "actions" : showIncidents ? "incidents" : "live";
+        if (el.livePage) el.livePage.hidden = showActions || showIncidents;
+        if (el.actionsPage) el.actionsPage.hidden = !showActions;
+        if (el.incidentsPage) el.incidentsPage.hidden = !showIncidents;
+        if (el.controlsBtn) {
+          el.controlsBtn.classList.toggle("is-active", showActions);
+          el.controlsBtn.setAttribute("aria-pressed", String(showActions));
+          el.controlsBtn.setAttribute("aria-label", showActions ? "返回实时面板" : "打开设备操作");
+          el.controlsBtn.title = showActions ? "返回实时面板" : "设备操作";
+        }
+        if (el.controlsBtnLabel) el.controlsBtnLabel.textContent = showActions ? "返回实时" : "设备操作";
+        if (el.incidentsBtn) {
+          el.incidentsBtn.classList.toggle("is-active", showIncidents);
+          el.incidentsBtn.setAttribute("aria-pressed", String(showIncidents));
+          el.incidentsBtn.setAttribute("aria-label", showIncidents ? "返回实时面板" : "打开事件管理");
+          el.incidentsBtn.title = showIncidents ? "返回实时面板" : "事件管理";
+        }
+        if (el.incidentsBtnLabel) el.incidentsBtnLabel.textContent = showIncidents ? "返回实时" : "事件管理";
+        document.title = showActions ? ACTIONS_TITLE : showIncidents ? INCIDENTS_TITLE : LIVE_TITLE;
+        renderActionStatus();
+        updateActionButtons();
+        updateIncidentButtons();
+        if (showActions) {
+          renderCommands();
+          if (token) {
+            loadCommands();
+            loadPrivacy();
+          } else {
+            renderPrivacy(false, "输入访问令牌后可管理公开状态");
+          }
+        } else if (showIncidents) {
+          renderManagedIncidents();
+          if (token) loadIncidents();
+          else {
+            if (el.incidentsMeta) el.incidentsMeta.textContent = "请先配置访问令牌";
+          }
+        } else {
+          resizeCanvas();
+          drawChart();
+        }
+      }
+
+      function navigateToPage(page) {
+        if (page === "actions") {
+          if (window.location.hash !== "#actions") window.history.pushState(null, "", "#actions");
+        } else if (page === "incidents") {
+          if (window.location.hash !== "#incidents") window.history.pushState(null, "", "#incidents");
+        } else if (window.location.hash) {
+          window.history.pushState(null, "", window.location.pathname + window.location.search);
+        }
+        applyPage(page);
+      }
+
+      function disconnectWS() {
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        if (ws) {
+          const old = ws;
+          ws = null;
+          wsOpen = false;
+          stopPingTimer();
+          pendingPings.clear();
+          clockSamples = [];
+          clockOffsetMs = null;
+          lastPingRttMs = null;
+          old.onclose = null;
+          old.onmessage = null;
+          old.onerror = null;
+          try { old.close(); } catch (_) {}
+        }
+      }
+
+      function stopPingTimer() {
+        if (pingTimer) {
+          clearInterval(pingTimer);
+          pingTimer = null;
+        }
+      }
+
+      function sendPing() {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        const seq = ++pingSeq;
+        const sentAt = Date.now();
+        const sentPerf = performance.now();
+        pendingPings.set(seq, { sentAt, sentPerf });
+        const cutoff = sentAt - 30000;
+        for (const [key, ping] of pendingPings) {
+          if (ping.sentAt < cutoff) pendingPings.delete(key);
+        }
+        try {
+          ws.send(JSON.stringify({ type: "ping", seq }));
+        } catch (_) {
+          pendingPings.delete(seq);
+        }
+      }
+
+      function handlePong(message, receivedWall, receivedPerf) {
+        const seq = Number(message.seq);
+        const pending = Number.isFinite(seq) && seq > 0 ? pendingPings.get(seq) : null;
+        if (Number.isFinite(seq) && seq > 0) pendingPings.delete(seq);
+        const serverTime = timestampMs(message.server_time);
+        if (serverTime > 0 && pending) {
+          const rtt = Math.max(0, receivedPerf - pending.sentPerf);
+          const midpoint = pending.sentAt + rtt / 2;
+          recordClockSample(serverTime - midpoint, rtt, receivedWall);
+        }
+      }
+
+      function connectWS() {
+        if (!token) return;
+        disconnectWS();
+        const scheme = window.location.protocol === "https:" ? "wss:" : "ws:";
+        const url = `${scheme}//${window.location.host}/ws/client?token=${encodeURIComponent(token)}`;
+        let socket;
+        try {
+          socket = new WebSocket(url);
+        } catch (_) {
+          scheduleReconnect();
+          return;
+        }
+        ws = socket;
+        let needsHealthHistory = true;
+
+        socket.onopen = () => {
+          if (ws !== socket) return;
+          wsOpen = true;
+          reconnectDelay = 1000;
+          sendPing();
+          for (const delay of [250, 900]) {
+            setTimeout(() => {
+              if (ws === socket && socket.readyState === WebSocket.OPEN) sendPing();
+            }, delay);
+          }
+          stopPingTimer();
+          pingTimer = setInterval(sendPing, 15000);
+          renderStatus();
+          renderActionStatus();
+          if (activePage === "actions") loadCommands();
+        };
+
+        socket.onmessage = (event) => {
+          if (ws !== socket) return;
+          const received = eventReceivedTime(event);
+          const receivedWall = received.wall;
+          let message;
+          try { message = JSON.parse(event.data); } catch (_) { return; }
+          if (message.type === "pong") {
+            handlePong(message, receivedWall, received.mono);
+            return;
+          }
+          if (message.type === "commands") {
+            applyCommands(message.commands);
+            return;
+          }
+          if (message.type === "event" && message.name === "health.capture" && Array.isArray(message.data?.records)) {
+            if (mergeHealthHistory(message.data.records, message.source_ts)) renderHealth();
+            return;
+          }
+          if (message.type === "snapshot") {
+            applySnapshot(message, { transport: "WebSocket 推送", receivedWall });
+            if (needsHealthHistory) {
+              needsHealthHistory = false;
+              loadHealthHistory();
+            }
+          }
+        };
+
+        socket.onerror = () => {
+          if (ws !== socket) return;
+          try { socket.close(); } catch (_) {}
+        };
+
+        socket.onclose = () => {
+          if (ws !== socket) return;
+          wsOpen = false;
+          stopPingTimer();
+          pendingPings.clear();
+          renderStatus();
+          renderActionStatus();
+          scheduleReconnect();
+        };
+      }
+
+      function scheduleReconnect() {
+        if (!token) return;
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        const wait = reconnectDelay;
+        reconnectDelay = Math.min(Math.round(reconnectDelay * 1.6), 5000);
+        reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          connectWS();
+        }, wait);
+      }
+
+      async function fetchLatest(candidateToken) {
+        const response = await fetch("/api/private/latest", {
+          headers: { Authorization: "Bearer " + candidateToken },
+          cache: "no-store",
+        });
+        if (response.status === 401 || response.status === 403) {
+          const err = new Error("访问令牌无效");
+          err.unauthorized = true;
+          throw err;
+        }
+        if (!response.ok) {
+          throw new Error("服务返回 HTTP " + response.status);
+        }
+        return response.json();
+      }
+
+      async function bootstrap() {
+        const params = new URLSearchParams(window.location.search);
+        const queryToken = params.get("token");
+        if (queryToken) {
+          token = queryToken.trim();
+          storeToken(token);
+          params.delete("token");
+          const query = params.toString();
+          const next = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
+          window.history.replaceState(null, "", next);
+        } else {
+          token = loadStoredToken();
+        }
+
+        if (el.todayDate) el.todayDate.textContent = todayLabel();
+        $("healthRefresh").addEventListener("click", loadHealthHistory);
+
+        if (el.controlsBtn) {
+          el.controlsBtn.addEventListener("click", () => {
+            navigateToPage(activePage === "actions" ? "live" : "actions");
+          });
+        }
+        if (el.incidentsBtn) {
+          el.incidentsBtn.addEventListener("click", () => {
+            navigateToPage(activePage === "incidents" ? "live" : "incidents");
+          });
+        }
+        if (el.incidentForm) el.incidentForm.addEventListener("submit", submitIncidentForm);
+        if (el.incidentAddUpdateBtn) el.incidentAddUpdateBtn.addEventListener("click", addIncidentUpdate);
+        if (el.incidentCancelBtn) {
+          el.incidentCancelBtn.addEventListener("click", () => {
+            resetIncidentForm();
+            showIncidentFeedback("", "info");
+          });
+        }
+        if (el.incidentsRefreshBtn) {
+          el.incidentsRefreshBtn.addEventListener("click", () => {
+            loadIncidents(true);
+          });
+        }
+        resetIncidentForm();
+        if (el.vibrateSendBtn) {
+          el.vibrateSendBtn.addEventListener("click", () => {
+            const preset = el.vibratePreset ? el.vibratePreset.value : "alert";
+            const action = preset === "duration_1000"
+              ? { type: "vibrate", duration_ms: 1000 }
+              : { type: "vibrate", preset };
+            sendCommandAction(action, "振动命令已发送");
+          });
+        }
+        if (el.vibrateCancelBtn) {
+          el.vibrateCancelBtn.addEventListener("click", () => {
+            sendCommandAction({ type: "vibrate", cancel: true }, "停止振动命令已发送");
+          });
+        }
+        if (el.privacyToggle) {
+          el.privacyToggle.addEventListener("change", () => {
+            if (privacySaving) return;
+            updatePrivacy(el.privacyToggle.checked);
+          });
+        }
+        $("visitorSettingsSave").addEventListener("click", saveVisitorSettings);
+        if (el.notifyForm) {
+          el.notifyForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const title = el.notifyTitleInput ? el.notifyTitleInput.value.trim() : "";
+            const body = el.notifyBodyInput ? el.notifyBodyInput.value.trim() : "";
+            if (!title && !body) {
+              showCommandFeedback("请填写通知标题或通知内容（至少一项）", "error");
+              try { (el.notifyTitleInput || el.notifyBodyInput).focus(); } catch (_) {}
+              return;
+            }
+            const action = { type: "notify", vibrate: !!(el.notifyVibrate && el.notifyVibrate.checked) };
+            if (title) action.title = title;
+            if (body) action.body = body;
+            sendCommandAction(action, "通知命令已发送");
+          });
+        }
+        window.addEventListener("popstate", () => applyPage(pageFromLocation()));
+        window.addEventListener("hashchange", () => applyPage(pageFromLocation()));
+        applyPage(pageFromLocation());
+
+        el.settingsBtn.addEventListener("click", () => {
+          showAuth("", !!token);
+        });
+
+        el.authCancel.addEventListener("click", () => {
+          if (token) hideAuth();
+        });
+
+        el.authForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const candidate = el.tokenInput.value.trim();
+          if (!candidate) {
+            el.authError.textContent = "请输入访问令牌";
+            return;
+          }
+          el.authSubmit.disabled = true;
+          el.authError.textContent = "";
+          try {
+            const latest = await fetchLatest(candidate);
+            const receivedWall = Date.now();
+            if (candidate !== token) {
+              disconnectWS();
+              snapshot = null;
+              resetHealth();
+            }
+            token = candidate;
+            storeToken(token);
+            applySnapshot(latest, { transport: "HTTP 快照", receivedWall });
+            hideAuth();
+            reconnectDelay = 1000;
+            connectWS();
+            loadHealthHistory();
+            renderActionStatus();
+            updateIncidentButtons();
+            if (activePage === "actions") {
+              loadCommands();
+              loadPrivacy();
+            } else if (activePage === "incidents") {
+              loadIncidents(true);
+            }
+          } catch (error) {
+            el.authError.textContent = error instanceof Error ? error.message : "连接失败，请稍后重试";
+          } finally {
+            el.authSubmit.disabled = false;
+          }
+        });
+
+        if (!token) {
+          showAuth("", false);
+          renderStatus();
+          return;
+        }
+
+        try {
+          const latest = await fetchLatest(token);
+          const receivedWall = Date.now();
+          applySnapshot(latest, { transport: "HTTP 快照", receivedWall });
+          hideAuth();
+          connectWS();
+          loadHealthHistory();
+          renderActionStatus();
+          updateIncidentButtons();
+          if (activePage === "actions") {
+            loadCommands();
+            loadPrivacy();
+          } else if (activePage === "incidents") {
+            loadIncidents(true);
+          }
+        } catch (error) {
+          if (error && error.unauthorized) storeToken("");
+          showAuth(error instanceof Error ? error.message : "无法连接中继服务", false);
+          renderStatus();
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = el.chart.getBoundingClientRect();
+        canvasWidth = Math.max(1, rect.width);
+        canvasHeight = Math.max(1, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 3);
+        el.chart.width = Math.round(canvasWidth * dpr);
+        el.chart.height = Math.round(canvasHeight * dpr);
+        drawChart();
+      }
+
+      function drawChart() {
+        if (!canvasWidth || !canvasHeight) return;
+        const ctx = el.chart.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+        const width = canvasWidth;
+        const height = canvasHeight;
+        const padL = 42;
+        const padR = 14;
+        const padT = 16;
+        const padB = 26;
+        const plotW = Math.max(1, width - padL - padR);
+        const plotH = Math.max(1, height - padT - padB);
+
+        const now = Date.now();
+        const start = now - HISTORY_WINDOW_MS;
+        const visible = samples.filter((point) => point.ts >= start - 1000);
+        el.chartEmpty.hidden = visible.length > 0;
+
+        let minValue = Infinity;
+        let maxValue = -Infinity;
+        for (const point of visible) {
+          if (point.value < minValue) minValue = point.value;
+          if (point.value > maxValue) maxValue = point.value;
+        }
+        if (!Number.isFinite(minValue)) {
+          minValue = 60;
+          maxValue = 100;
+        }
+        if (maxValue - minValue < 24) {
+          const mid = (maxValue + minValue) / 2;
+          minValue = mid - 12;
+          maxValue = mid + 12;
+        } else {
+          const margin = (maxValue - minValue) * 0.12;
+          minValue -= margin;
+          maxValue += margin;
+        }
+        minValue = Math.max(30, Math.floor(minValue / 5) * 5);
+        maxValue = Math.min(220, Math.ceil(maxValue / 5) * 5);
+        if (maxValue <= minValue) maxValue = minValue + 10;
+
+        const xOf = (ts) => padL + ((ts - start) / HISTORY_WINDOW_MS) * plotW;
+        const yOf = (value) => padT + (1 - (value - minValue) / (maxValue - minValue)) * plotH;
+
+        ctx.font = '11px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 1;
+
+        const gridRows = 3;
+        for (let i = 0; i <= gridRows; i++) {
+          const value = minValue + ((maxValue - minValue) * i) / gridRows;
+          const y = yOf(value);
+          ctx.strokeStyle = "rgba(255,255,255,0.065)";
+          ctx.beginPath();
+          ctx.moveTo(padL, y + 0.5);
+          ctx.lineTo(width - padR, y + 0.5);
+          ctx.stroke();
+          ctx.fillStyle = "rgba(145,151,170,0.75)";
+          ctx.textAlign = "right";
+          ctx.fillText(String(Math.round(value)), padL - 9, y);
+        }
+
+        const timeLabels = [
+          { offset: -HISTORY_WINDOW_MS, text: "-2 分钟" },
+          { offset: -HISTORY_WINDOW_MS / 2, text: "-1 分钟" },
+          { offset: 0, text: "现在" },
+        ];
+        for (const label of timeLabels) {
+          const x = xOf(now + label.offset);
+          ctx.fillStyle = "rgba(94,100,119,0.95)";
+          ctx.textAlign = label.offset === 0 ? "right" : label.offset === -HISTORY_WINDOW_MS ? "left" : "center";
+          ctx.fillText(label.text, x, height - 10);
+        }
+
+        if (!visible.length) return;
+
+        const points = visible.map((point) => ({ x: xOf(point.ts), y: yOf(point.value), value: point.value }));
+        if (points.length === 1) {
+          const p = points[0];
+          ctx.fillStyle = "rgba(255,61,95,0.16)";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ff3d5f";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+          const prev = points[i - 1];
+          const curr = points[i];
+          const midX = (prev.x + curr.x) / 2;
+          ctx.bezierCurveTo(midX, prev.y, midX, curr.y, curr.x, curr.y);
+        }
+
+        const linePath = new Path2D();
+        linePath.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+          const prev = points[i - 1];
+          const curr = points[i];
+          const midX = (prev.x + curr.x) / 2;
+          linePath.bezierCurveTo(midX, prev.y, midX, curr.y, curr.x, curr.y);
+        }
+
+        const fillPath = new Path2D(linePath);
+        const last = points[points.length - 1];
+        fillPath.lineTo(last.x, padT + plotH);
+        fillPath.lineTo(points[0].x, padT + plotH);
+        fillPath.closePath();
+
+        const gradient = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        gradient.addColorStop(0, "rgba(255, 61, 95, 0.24)");
+        gradient.addColorStop(1, "rgba(255, 61, 95, 0)");
+        ctx.fillStyle = gradient;
+        ctx.fill(fillPath);
+
+        ctx.strokeStyle = "#ff3d5f";
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke(linePath);
+
+        ctx.fillStyle = "rgba(255, 61, 95, 0.20)";
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ff3d5f";
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(resizeCanvas).observe(el.chart);
+      }
+
+      setInterval(() => {
+        trimSamples();
+        drawChart();
+        renderMetrics();
+        if (snapshot) renderDetails();
+        renderStatus();
+        if (lastSnapshotAt) {
+          el.syncTime.textContent = relativeTime(lastSnapshotAt);
+          el.syncTime.title = absoluteTime(lastSnapshotAt);
+        }
+        if (el.todayDate) el.todayDate.textContent = todayLabel();
+        if (activePage === "actions") {
+          renderActionStatus();
+          renderCommandsMeta();
+        }
+      }, 1000);
+
+      resizeCanvas();
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>

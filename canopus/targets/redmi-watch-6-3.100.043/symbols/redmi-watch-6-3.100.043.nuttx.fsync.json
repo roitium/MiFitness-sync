@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.nuttx.fsync",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "fsync",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x1c159e88",
+  "callable_address": "0x1c159e89",
+  "prototype": "int(int fd)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ],
+    "source": "Exact redmi-watch-6-3.100.043 IDB vela_ap.bin.i64 review (EVID-PLATFORM-HW-P65-001): NuttX fsync: fs_getfilep, mountpoint sync op (+36) or driver ioctl result clamped to 0, fs_putfilep, -1 with errno (EINVAL without an op); stock code calls it before close (0x1c05bae0)."
+  },
+  "notes": "manual static review 2026-11-03 (EVID-PLATFORM-HW-P65-001): NuttX fsync: fs_getfilep, mountpoint sync op (+36) or driver ioctl result clamped to 0, fs_putfilep, -1 with errno (EINVAL without an op); stock code calls it before close (0x1c05bae0). Restricted/PENDING; static evidence only, device NOT_PROBED. Physical device validation pending; no approval carries over from the source target."
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.private_abi.font_reload_ft_set_pixel_size",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "font_reload_ft_set_pixel_size",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc5666fc",
+  "calling_convention": "arm-aapcs",
+  "prototype": "int(void *face, uint32_t width, uint32_t height)",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "ownership": {
+    "argument": "Exact P65 FT_Set_Pixel_Sizes(face,width,height); checked transaction uses width0,height=pixels. Nonzero failure aborts preparation.",
+    "return_value": "See restricted adapter use contract; no general public callable approval."
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-FONT-P65-TRANSACTION-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-FONT-P65-TRANSACTION-001"
+    ],
+    "source": "Exact P65 IDA instruction/control-flow recovery and startup mapping; production transaction fixture and selected native instruction probes. EVID-FONT-P65-TRANSACTION-001"
+  },
+  "notes": "Exact P65 RH_FW_FONT_SET_PIXEL_SIZE; reviewed private transaction identity, restricted/PENDING/not_probed. Full byte/layout evidence is Resource Hook targets/redmi-watch-6-3.100.043/font-reload-audit.json. No neighboring-firmware identity is inherited.",
+  "callable_address": "0xc5666fd"
+}

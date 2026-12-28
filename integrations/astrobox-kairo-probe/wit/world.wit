@@ -1,0 +1,14 @@
+package local:kairo-probe;
+
+world kairo-probe {
+  import astrobox:psys-host-v4/device;
+  import astrobox:psys-host-v4/timer;
+  import astrobox:psys-host-v4/canopusconnect;
+  import astrobox:psys-host-v4/ui;
+  import astrobox:psys-host-v4/http-server;
+
+  export astrobox:psys-plugin-v4/lifecycle;
+  export astrobox:psys-plugin-v4/event;
+  export astrobox:psys-plugin-v4/canopusconnect;
+  export astrobox:psys-plugin-v4/http;
+}

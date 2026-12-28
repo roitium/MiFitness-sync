@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.lv_timer_del",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "lv_timer_del",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "prototype": "void(void *)",
+  "proof": {
+    "static": "candidate",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-P65-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "CANDIDATE",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-PORT-P65-001"
+    ],
+    "source": "Exact redmi-watch-6-3.100.043 IDB: sub_C74154C removes the timer from the LVGL timer list 0x3C4500B4 (the list lv_timer_create 0xC7414D8 inserts into), sets timer_deleted 0x3C4500C2 and frees it; evidence/l2-sram-probe.json. The earlier ported address 0xc8bbd98 was a thunk to an unrelated ROM routine."
+  },
+  "entry_address": "0xc74154c",
+  "notes": "Corrected 2026-11-03 from the exact IDB (the fw-match port pointed at a ROM thunk). LVGL 9 lv_timer_delete. Static recovery only; physical device validation pending.",
+  "approval_state": "PENDING"
+}

@@ -1,0 +1,52 @@
+schema = 1
+
+[module]
+id = "kairo_probe"
+version = "0.9.51"
+version_code = 73
+kind = "target"
+language = "c"
+lifecycle = "removable"
+canopus_abi = "2"
+description = "Parallel raw uORB capture, compressed offline segments, and Bluetooth export"
+
+[build]
+sources = [
+    "src/ppg_probe.c",
+    "src/ppg_tx.c",
+    "src/ppg_util.c",
+    "src/ppg_topics.c",
+    "src/ppg_discovery.c",
+    "src/ppg_report.c",
+    "src/ppg_capture.c",
+    "src/ppg_probe_mode.c",
+    "src/ppg_probe_replay.c",
+    "src/ppg_record.c",
+    "src/ppg_record_files.c",
+    "src/ppg_record_replay.c",
+    "src/ppg_command.c",
+    "src/ppg_device.c",
+    "src/ppg_ui_doc.c",
+    "src/ppg_notify_page.c",
+    "src/ppg_audio.c",
+    "src/ppg_sleep.c",
+]
+allowed_constants = [
+    "0x0c220a29",
+    "0x0c2204a5",
+    "0x0c220691",
+    "0x0c2206d9",
+    "0x0c22063d",
+    "0x0c234925",
+    "0x0c225f69",
+    "0x0c6c7dc9",
+    "0x0c6c7fc9",
+    "0x0c6c7f51",
+    "0x0ca6e7d5",
+    "0x0ca6e9dd",
+    "0x0ca6ea99",
+    "0x2010b920",
+]
+
+[targets]
+include = ["xiaomi-band-10-pro-3.101.043"]

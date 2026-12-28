@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.139.lvx_object_delete",
+  "target_id": "xiaomi-band-11-4.100.139",
+  "name": "lvx_object_delete",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc380404",
+  "callable_address": "0xc380405",
+  "prototype": "void(void *object)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "native_manager_owner"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-UI-4139-MSGBOX-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "31ce82257f7c127950dc5070b86316730cf468a41f0d004559e41e7d923b2c74",
+    "evidence_ids": [
+      "EVID-UI-4139-MSGBOX-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.139 IDB: lv_obj_delete: sets the deleting flag (+51 & 0x10), sends LV_EVENT_DELETE (36), deletes the children recursively, unlinks the object from its parent or screen list and frees it. lv_obj_clean (0xc384db4) calls it per child."
+  },
+  "approval_state": "PENDING",
+  "notes": "Address corrected by EVID-UI-4139-MSGBOX-001; the earlier CANDIDATE address was a different function. Target-private UI host use only; device probe pending."
+}

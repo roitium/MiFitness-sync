@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-10-3.1.28.nuttx.lseek",
+  "target_id": "xiaomi-band-10-3.1.28",
+  "name": "lseek",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0x0c38f272",
+  "callable_address": "0x0c38f273",
+  "prototype": "int64_t(int, int64_t, int)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PLATFORM-HW-1028-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "fb726472416e99ba11d1c20ce8f0d4f0831a6e9a673d63bb5918e2c3921d8845",
+    "evidence_ids": [
+      "EVID-PLATFORM-HW-1028-001"
+    ],
+    "source": "exact 3.1.28 IDB vela_ap.bin.i64 (NuttX assert paths, PowerManager, MiWearScreen, system_all_state, kvdb property client, LVGL lv_timer and bts_adapter review)"
+  },
+  "notes": "lseek: fs_getfilep 0xc38be90 + file_seek 0xc38c1f0 (vfs/fs_lseek.c assert) + fs_putfilep 0xc38ed98; fd in r0, offset in r2:r3, whence on the stack; -1:-1 plus errno on failure. Replaces the ensemble address 0xc3b82a4, a Bluetooth protocol handler. Supervisor platform service; static evidence only, device NOT_PROBED."
+}

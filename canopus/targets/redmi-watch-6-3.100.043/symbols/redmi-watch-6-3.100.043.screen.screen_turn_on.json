@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.screen.screen_turn_on",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "screen_turn_on",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xca69200",
+  "callable_address": "0xca69201",
+  "prototype": "int(const char *tag, int source)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ],
+    "source": "Exact redmi-watch-6-3.100.043 IDB vela_ap.bin.i64 review (EVID-PLATFORM-HW-P65-001): screen_turn_on __func__ log ('system is shutting, refuse to turn on screen') at 0xca69200, (tag, source); wakelock_acquire calls it with (\"wakelock\", 26). Ported 0x1c00c494 is the Bluetooth client send/receive helper."
+  },
+  "notes": "manual static review 2026-11-03 (EVID-PLATFORM-HW-P65-001): screen_turn_on __func__ log ('system is shutting, refuse to turn on screen') at 0xca69200, (tag, source); wakelock_acquire calls it with (\"wakelock\", 26). Ported 0x1c00c494 is the Bluetooth client send/receive helper. Restricted/PENDING; static evidence only, device NOT_PROBED. Physical device validation pending; no approval carries over from the source target."
+}

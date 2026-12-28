@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+APP_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+GRADLE="$APP_DIR/../../toolchains/gradle/gradle-9.4.1/bin/gradle"
+
+if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
+    JAVA_HOME="$(/usr/libexec/java_home -v 17 2>/dev/null || true)"
+    export JAVA_HOME
+fi
+
+exec "$GRADLE" "$@"

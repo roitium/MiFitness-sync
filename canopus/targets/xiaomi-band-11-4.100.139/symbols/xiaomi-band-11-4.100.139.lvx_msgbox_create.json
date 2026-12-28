@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "symbol_id": "xiaomi-band-11-4.100.139.lvx_msgbox_create",
+  "target_id": "xiaomi-band-11-4.100.139",
+  "name": "lvx_msgbox_create",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xc50fdbc",
+  "callable_address": "0xc50fdbd",
+  "prototype": "void *(void *parent, void *page)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "native_manager_owner"
+    ],
+    "blocking": false
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-UI-4139-MSGBOX-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "provenance": {
+    "firmware_sha256": "31ce82257f7c127950dc5070b86316730cf468a41f0d004559e41e7d923b2c74",
+    "evidence_ids": [
+      "EVID-UI-4139-MSGBOX-001"
+    ],
+    "source": "Exact xiaomi-band-11-4.100.139 IDB: lvx_page_msgbox.c create: class-creates the msgbox object (class table whose destructor is lvx_page_msgbox_destructor), hooks the page event through add_event_to_page when a page is given, registers it on the msgbox list and returns it. 0xc50fdbc is the (parent, page) wrapper that calls the constructor 0xc50fd30 with flag 0; 0xc50fdb0 is the flag-1 sibling."
+  },
+  "approval_state": "PENDING",
+  "notes": "Address corrected by EVID-UI-4139-MSGBOX-001; the earlier CANDIDATE address was a different function. Target-private UI host use only; device probe pending."
+}

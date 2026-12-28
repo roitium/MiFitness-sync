@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "symbol_id": "redmi-watch-6-3.100.043.power.wakelock_create",
+  "target_id": "redmi-watch-6-3.100.043",
+  "name": "wakelock_create",
+  "kind": "function",
+  "instruction_set": "thumb",
+  "entry_address": "0xca61e9c",
+  "callable_address": "0xca61e9d",
+  "prototype": "void *(uint32_t level_and_flags, const char *tag)",
+  "calling_convention": "arm-aapcs",
+  "contexts": {
+    "allowed": [
+      "ui-owner-thread"
+    ],
+    "blocking": true
+  },
+  "proof": {
+    "static": "recovered",
+    "device": "not_probed",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ]
+  },
+  "policy": "restricted",
+  "status": "STATIC_RECOVERED",
+  "approval_state": "PENDING",
+  "provenance": {
+    "firmware_sha256": "a19b601477569765103eaf468b937bd8026b4d68ffa5c896bde222a79e475858",
+    "evidence_ids": [
+      "EVID-PORT-P65-001",
+      "EVID-PLATFORM-HW-P65-001"
+    ],
+    "source": "Exact redmi-watch-6-3.100.043 IDB vela_ap.bin.i64 review (EVID-PLATFORM-HW-P65-001): wakelock_create __func__ log at 0xca61e9c: accepts (uint16)level 6 or 26 (else 'invalid levelAndFlags'), calloc(1,36), creates its screen session via screen_session_create(\"wakelock\"), returns NULL on failure."
+  },
+  "notes": "manual static review 2026-11-03 (EVID-PLATFORM-HW-P65-001): wakelock_create __func__ log at 0xca61e9c: accepts (uint16)level 6 or 26 (else 'invalid levelAndFlags'), calloc(1,36), creates its screen session via screen_session_create(\"wakelock\"), returns NULL on failure. Restricted/PENDING; static evidence only, device NOT_PROBED. Physical device validation pending; no approval carries over from the source target."
+}

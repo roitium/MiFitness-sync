@@ -1,0 +1,7 @@
+kairo-relay
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+._*
+.DS_Store
